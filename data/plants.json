@@ -47,7 +47,8 @@
     "bonusDescription": "Planta complexa, bom para cultivos longos com bom retorno",
     "dailyLimit": 10,
     "weeklyPlantLimit": null,
-    "dailyBagTier": "common"
+    "dailyBagTier": "common",
+    "spriteBaseName": "03_corpse_lily"
   },
   {
     "index": 4,
@@ -63,7 +64,8 @@
     "bonusDescription": "Planta rara, delicada, excelente retorno",
     "dailyLimit": 3,
     "weeklyPlantLimit": null,
-    "dailyBagTier": "uncommon"
+    "dailyBagTier": "uncommon",
+    "spriteBaseName": "04_black_lotus"
   },
   {
     "index": 5,

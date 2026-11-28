@@ -418,6 +418,7 @@ export class FarmService {
       });
       const plantedThisWeek = Number(weeklyAgg?._sum?.quantity || 0);
       remainingWeekly = plantDef.weeklyPlantLimit - plantedThisWeek;
+      setAttrs({ 'jds.plant.weekly_limit': plantDef.weeklyPlantLimit, 'jds.plant.weekly_remaining': Math.max(0, remainingWeekly) });
       if (remainingWeekly <= 0) {
         throw new DomainError(
           `Limite semanal de plantio atingido para ${plantDef.name} (${plantDef.weeklyPlantLimit}/semana). O limite reseta segunda-feira às 04:00!`,
