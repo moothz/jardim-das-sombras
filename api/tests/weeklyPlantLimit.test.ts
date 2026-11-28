@@ -88,4 +88,45 @@ describe('Limite semanal de plantio por espécie', () => {
     const res = await svc.plant('p1', { itemId: nonEconPlant.id, amount: 9 });
     expect(res.plantedCount).toBe(2);
   });
+
+  it('recusa dentro da transação quando outro plantio simultâneo já gastou o saldo semanal', async () => {
+    const nonEconPlant = Object.values(PLANTS).find((p) => p.category !== 'economia')!;
+    const slots = [1, 2, 3].map((idx) => ({
+      id: idx,
+      slotIndex: idx,
+      stage: 'empty',
+      plantId: null,
+      plantedAt: null,
+      harvestAt: null,
+      witherAt: null,
+    }));
+    const createMany = vi.fn().mockResolvedValue({ count: 1 });
+    const mockPrisma: any = {
+      player: {
+        findUnique: vi.fn().mockResolvedValue({ id: 'p1', coins: 1000, slots, decorations: [], buffs: [] }),
+        update: vi.fn().mockResolvedValue({}),
+      },
+      inventory: {
+        findUnique: vi.fn().mockResolvedValue({ playerId: 'p1', itemId: nonEconPlant.id, quantity: 10 }),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+      playerBuff: { findMany: vi.fn().mockResolvedValue([]) },
+      farmEvent: {
+        aggregate: vi
+          .fn()
+          .mockResolvedValueOnce({ _sum: { quantity: 28 } })
+          .mockResolvedValueOnce({ _sum: { quantity: 30 } }),
+        createMany,
+      },
+      farmSlot: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      $transaction: vi.fn(async (fn: any) => fn(mockPrisma)),
+    };
+
+    const svc = new FarmService(mockPrisma);
+    await expect(svc.plant('p1', { itemId: nonEconPlant.id, amount: 2 })).rejects.toMatchObject({
+      code: 'WEEKLY_PLANT_LIMIT_REACHED',
+    });
+    expect(mockPrisma.farmEvent.aggregate).toHaveBeenCalledTimes(2);
+    expect(createMany).not.toHaveBeenCalled();
+  });
 });
