@@ -228,6 +228,34 @@ describe.skipIf(!DB_URL)('gravação condicional sob requisições simultâneas 
     }
   });
 
+  it('plantios simultâneos não passam do limite semanal da espécie', async () => {
+    const limited = Object.values(PLANTS).find((p) => p.weeklyPlantLimit && p.weeklyPlantLimit > 2)!;
+    const limit = limited.weeklyPlantLimit!;
+    for (let r = 0; r < ROUNDS; r++) {
+      await resetPlayer({ inventory: [{ itemId: limited.id, quantity: BURST }] });
+      await app.prisma.farmEvent.create({ data: { playerId: PLAYER, type: 'plant', itemId: limited.id, quantity: limit - 2 } });
+      round += 1;
+      const res = await Promise.all(
+        Array.from({ length: BURST }, (_, i) =>
+          app.inject({
+            method: 'POST',
+            url: `/farm/${PLAYER}/plant`,
+            remoteAddress: `10.0.${round % 250}.${i + 1}`,
+            headers: { 'content-type': 'application/json', ...playerAuth },
+            payload: JSON.stringify({ itemId: limited.id, slot: i + 1 }),
+          }),
+        ),
+      );
+
+      expect(codesOf(res)).toEqual([200, 200, ...Array(BURST - 2).fill('400 WEEKLY_PLANT_LIMIT_REACHED')]);
+      const planted = await events('plant');
+      expect(planted.reduce((sum, e) => sum + e.quantity, 0)).toBe(limit);
+      const p = await player();
+      expect(p.inventory.find((i) => i.itemId === limited.id)?.quantity).toBe(BURST - 2);
+      expect(p.totalPlanted).toBe(2);
+    }
+  });
+
   it('transferência de petalitas não deixa o saldo negativo', async () => {
     for (let r = 0; r < ROUNDS; r++) {
       await resetPlayer({ coins: 100 });
