@@ -3,7 +3,7 @@ import { PLANTS } from '../src/utils/catalog.js';
 import { FarmService } from '../src/services/FarmService.js';
 
 describe('Limite semanal de plantio por espécie', () => {
-  it('mantém categoria economia sem limite e demais categorias com 30/semana', () => {
+  it('mantém categoria economia sem limite e demais categorias com ceil(dailyLimit*7*1.2 / 5)*5', () => {
     const plants = Object.values(PLANTS);
     expect(plants.length).toBeGreaterThan(0);
 
@@ -11,7 +11,8 @@ describe('Limite semanal de plantio por espécie', () => {
       if (p.category === 'economia') {
         expect(p.weeklyPlantLimit).toBeNull();
       } else {
-        expect(p.weeklyPlantLimit).toBe(30);
+        const expected = Math.ceil((p.dailyLimit * 7 * 1.2) / 5) * 5;
+        expect(p.weeklyPlantLimit).toBe(expected);
       }
     }
   });
@@ -34,7 +35,7 @@ describe('Limite semanal de plantio por espécie', () => {
         findUnique: vi.fn().mockResolvedValue({ playerId: 'p1', itemId: nonEconPlant.id, quantity: 10 }),
       },
       farmEvent: {
-        aggregate: vi.fn().mockResolvedValue({ _sum: { quantity: 30 } }),
+        aggregate: vi.fn().mockResolvedValue({ _sum: { quantity: nonEconPlant.weeklyPlantLimit } }),
       },
     };
 
@@ -75,7 +76,7 @@ describe('Limite semanal de plantio por espécie', () => {
         findMany: vi.fn().mockResolvedValue([]),
       },
       farmEvent: {
-        aggregate: vi.fn().mockResolvedValue({ _sum: { quantity: 28 } }),
+        aggregate: vi.fn().mockResolvedValue({ _sum: { quantity: (nonEconPlant.weeklyPlantLimit ?? 30) - 2 } }),
         createMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
       farmSlot: {
@@ -114,8 +115,8 @@ describe('Limite semanal de plantio por espécie', () => {
       farmEvent: {
         aggregate: vi
           .fn()
-          .mockResolvedValueOnce({ _sum: { quantity: 28 } })
-          .mockResolvedValueOnce({ _sum: { quantity: 30 } }),
+          .mockResolvedValueOnce({ _sum: { quantity: nonEconPlant.weeklyPlantLimit! - 2 } })
+          .mockResolvedValueOnce({ _sum: { quantity: nonEconPlant.weeklyPlantLimit! } }),
         createMany,
       },
       farmSlot: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },

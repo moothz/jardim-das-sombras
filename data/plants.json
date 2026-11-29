@@ -80,7 +80,7 @@
     "bonusType": "fishing_buff",
     "bonusDescription": "Concede um item de buff na pesca aleatório",
     "dailyLimit": 10,
-    "weeklyPlantLimit": 30,
+    "weeklyPlantLimit": 85,
     "dailyBagTier": "rare",
     "spriteBaseName": "05_mist_crawler_v2"
   },
@@ -97,7 +97,7 @@
     "bonusType": "fishing_weight_buff",
     "bonusDescription": "Aumenta de 15% a 50% o peso do próximo peixe capturado",
     "dailyLimit": 10,
-    "weeklyPlantLimit": 30,
+    "weeklyPlantLimit": 85,
     "dailyBagTier": "uncommon",
     "spriteBaseName": "06_styx_kelp_v2"
   },
@@ -114,7 +114,7 @@
     "bonusType": "fishing_inventory_boost",
     "bonusDescription": "Concede um item de inventário na pesca aleatório",
     "dailyLimit": 10,
-    "weeklyPlantLimit": 30,
+    "weeklyPlantLimit": 85,
     "dailyBagTier": "epic",
     "spriteBaseName": "07_spectral_gourd_v2"
   },
@@ -131,7 +131,7 @@
     "bonusType": "fishing_baits_5",
     "bonusDescription": "5x Iscas pra !pesca",
     "dailyLimit": 10,
-    "weeklyPlantLimit": 30,
+    "weeklyPlantLimit": 85,
     "dailyBagTier": "uncommon",
     "spriteBaseName": "08_devouring_root_v2"
   },
@@ -148,7 +148,7 @@
     "bonusType": "casino_standard_chips",
     "bonusDescription": "5x Fichas de Ouro para !slots",
     "dailyLimit": 10,
-    "weeklyPlantLimit": 30,
+    "weeklyPlantLimit": 85,
     "dailyBagTier": "uncommon",
     "spriteBaseName": "09_obsidian_clover"
   },
@@ -165,7 +165,7 @@
     "bonusType": "casino_gold_chips",
     "bonusDescription": "25x Fichas de Ouro para !slots",
     "dailyLimit": 10,
-    "weeklyPlantLimit": 30,
+    "weeklyPlantLimit": 85,
     "dailyBagTier": "rare",
     "spriteBaseName": "10_golden_clover"
   },
@@ -182,7 +182,7 @@
     "bonusType": "waifu_rolls",
     "bonusDescription": "Ticket de Waifu, aumentando a chance de sortear uma rara",
     "dailyLimit": 10,
-    "weeklyPlantLimit": 30,
+    "weeklyPlantLimit": 85,
     "dailyBagTier": "rare",
     "spriteBaseName": "11_purple_heart"
   },
