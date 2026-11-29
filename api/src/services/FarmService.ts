@@ -373,6 +373,18 @@ export class FarmService {
     });
   }
 
+  private async sumPlantedThisWeek(db: any, playerId: string, plantId: string, now: Date): Promise<number> {
+    const bankingTime = new Date(now.getTime() - 7 * 3600 * 1000);
+    const daysSinceMonday = (bankingTime.getUTCDay() + 6) % 7;
+    const mondayBanking = new Date(bankingTime.getTime() - daysSinceMonday * 86400000);
+    const weekStart = new Date(`${mondayBanking.toISOString().split('T')[0]}T07:00:00.000Z`);
+    const agg = await db.farmEvent.aggregate({
+      _sum: { quantity: true },
+      where: { playerId, type: 'plant', itemId: plantId, createdAt: { gte: weekStart } },
+    });
+    return Number(agg?._sum?.quantity || 0);
+  }
+
   public async plant(
     playerId: string,
     options: { itemId: string | number; slot?: number; random?: boolean; amount?: number; witherMultiplier?: number }
@@ -403,21 +415,9 @@ export class FarmService {
     // Limite semanal de plantio por espécie (configurável por planta; Economia = sem limite)
     let remainingWeekly = Infinity;
     if (plantDef.weeklyPlantLimit && plantDef.weeklyPlantLimit > 0 && typeof this.prisma.farmEvent?.aggregate === 'function') {
-      const bankingTime = new Date(now.getTime() - 7 * 3600 * 1000);
-      const daysSinceMonday = (bankingTime.getUTCDay() + 6) % 7;
-      const mondayBanking = new Date(bankingTime.getTime() - daysSinceMonday * 86400000);
-      const weekStart = new Date(`${mondayBanking.toISOString().split('T')[0]}T07:00:00.000Z`);
-      const weeklyAgg = await this.prisma.farmEvent.aggregate({
-        _sum: { quantity: true },
-        where: {
-          playerId,
-          type: 'plant',
-          itemId: plantDef.id,
-          createdAt: { gte: weekStart },
-        },
-      });
-      const plantedThisWeek = Number(weeklyAgg?._sum?.quantity || 0);
+      const plantedThisWeek = await this.sumPlantedThisWeek(this.prisma, playerId, plantDef.id, now);
       remainingWeekly = plantDef.weeklyPlantLimit - plantedThisWeek;
+      setAttrs({ 'jds.plant.weekly_limit': plantDef.weeklyPlantLimit, 'jds.plant.weekly_remaining': Math.max(0, remainingWeekly) });
       if (remainingWeekly <= 0) {
         throw new DomainError(
           `Limite semanal de plantio atingido para ${plantDef.name} (${plantDef.weeklyPlantLimit}/semana). O limite reseta segunda-feira às 04:00!`,
@@ -506,6 +506,18 @@ export class FarmService {
           ...(witheredReplaced > 0 ? { totalWithered: { increment: witheredReplaced } } : {}),
         },
       });
+
+      if (Number.isFinite(remainingWeekly)) {
+        const committedThisWeek = await this.sumPlantedThisWeek(tx, playerId, plantDef.id, now);
+        if (committedThisWeek + plantedCount > plantDef.weeklyPlantLimit!) {
+          setAttrs({ 'jds.tx.conflict': true }, businessSpan);
+          throw new DomainError(
+            `Limite semanal de plantio atingido para ${plantDef.name} (${plantDef.weeklyPlantLimit}/semana). O limite reseta segunda-feira às 04:00!`,
+            'WEEKLY_PLANT_LIMIT_REACHED',
+            400
+          );
+        }
+      }
 
       const events: Array<{
         playerId: string;

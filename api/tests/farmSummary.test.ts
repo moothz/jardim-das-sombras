@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { trace } from '@opentelemetry/api';
 import { BasicTracerProvider, InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
 import type { FastifyInstance } from 'fastify';
@@ -15,6 +15,10 @@ const PLAYER_A = '5511999990011';
 const PLAYER_B = '5511999990012';
 
 describe('FarmSummaryService (unit)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('resolve nomes de sementes, colheitas, consumíveis e decorações', () => {
     expect(resolveItemDisplayName('01_nightshade')).toBe('Erva-Moura');
     expect(resolveItemDisplayName('crop_01_nightshade')).toBe('Erva-Moura (Colhida)');
@@ -32,6 +36,8 @@ describe('FarmSummaryService (unit)', () => {
 
   it('agrega janelas temporais, classificados, compras históricas e totais do jogador', async () => {
     const now = new Date('2026-11-26T15:00:00Z');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
     const twoHoursAgo = new Date('2026-11-26T13:00:00Z');
     const futureWither = new Date('2026-11-26T22:00:00Z');
     const fiveDaysAgo = new Date('2026-11-21T15:00:00Z');
