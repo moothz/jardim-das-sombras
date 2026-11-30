@@ -9,9 +9,43 @@ import {
 } from '../services/EconomySummaryService.js';
 import { setAttrs, withSpan } from '../telemetry.js';
 import { getEconomyParams } from '../utils/economyParams.js';
+import { PlayerDataService } from '../services/PlayerDataService.js';
 
 /** Rotas internas consumidas só pela ravena-ai (x-api-key). */
 export const internalRoutes: FastifyPluginAsync = async (fastify) => {
+  const playerData = new PlayerDataService(fastify.prisma);
+  const playerParams = {
+    type: 'object',
+    required: ['player_id'],
+    additionalProperties: false,
+    properties: { player_id: { type: 'string', minLength: 1, maxLength: 64 } },
+  } as const;
+
+  // POST /internal/players/:player_id/erase — apaga o jogador e tudo dele (apagar tudo do hub da ravena)
+  fastify.post<{ Params: { player_id: string } }>(
+    '/internal/players/:player_id/erase',
+    { preHandler: [requireBotApiKey], schema: { params: playerParams } },
+    async (req, reply) => reply.send(await playerData.erase(req.params.player_id)),
+  );
+
+  // POST /internal/players/:player_id/move { to } — passa tudo para o id principal (conta principal do hub)
+  fastify.post<{ Params: { player_id: string }; Body: { to: string } }>(
+    '/internal/players/:player_id/move',
+    {
+      preHandler: [requireBotApiKey],
+      schema: {
+        params: playerParams,
+        body: {
+          type: 'object',
+          required: ['to'],
+          additionalProperties: false,
+          properties: { to: { type: 'string', minLength: 1, maxLength: 64 } },
+        },
+      },
+    },
+    async (req, reply) => reply.send(await playerData.move(req.params.player_id, req.body.to)),
+  );
+
   // GET /internal/economy/summary?from=<epoch_ms>&to=<epoch_ms>[&balances=0|1][&received=0|1] — resumo agregado das Petalitas
   fastify.get<{ Querystring: { from?: string; to?: string; balances?: string; received?: string } }>(
     '/internal/economy/summary',
