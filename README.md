@@ -149,6 +149,7 @@ O microsserviço disponibiliza mais de 30 endpoints organizados por domínio (Cu
 | **Rankings & Digests** | `GET /rankings/wealth`, `GET /rankings/farmers`, `GET /rankings/digest` | Pública |
 | **Administração Bot** | `POST /admin/give`, `POST /admin/give-all`, `POST /admin/buff`, `POST /admin/transfer` | API_KEY (Fail-closed) |
 | **Painel da Economia** | `GET /internal/economy/summary`, `GET /internal/economy/players`, `GET /internal/economy/params` | API_KEY (Fail-closed) |
+| **Hub da ravena (apagar e mover jogador)** | `POST /internal/players/:player_id/erase`, `POST /internal/players/:player_id/move` | API_KEY (Fail-closed) |
 | **Super Admin** | `GET /super-admin`, `POST /super-admin/api/plants`, `POST /super-admin/api/reload` | Super Admin Password |
 
 Em `POST /farm/:user_id/sell`, `quantity` é um número inteiro maior que zero (omitido vale 1).
