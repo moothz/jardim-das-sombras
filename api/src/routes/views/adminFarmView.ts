@@ -1,6 +1,7 @@
 import { PLANTS, DECORATIONS, CONSUMABLES } from '../../utils/catalog.js';
 import { t } from '../../utils/texts.js';
 import { escapeHtml, jsonForScript } from '../../utils/html.js';
+import { renderHubBar } from './hubBar.js';
 
 export interface AdminViewParams {
   status: any;
@@ -98,6 +99,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
   <meta charset="UTF-8">
   <title>${t('gameEmoji')} ${t('gameName')} — Painel de Gestão</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  ${renderHubBar()}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥀</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
