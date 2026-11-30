@@ -28,7 +28,7 @@ function runBar(search: string, stored: Record<string, string> = {}) {
   const hub = attrs.match(/data-hub="([^"]+)"/)![1];
   const storage = new Map(Object.entries(stored));
   const replaced: string[] = [];
-  const inserted: Array<{ id: string; children: Array<{ href?: string }> }> = [];
+  const inserted: Array<{ id: string; style: Record<string, string>; children: Array<{ href?: string }> }> = [];
   const element = () => {
     const el: Record<string, unknown> & { children: Array<{ href?: string }> } = {
       children: [],
@@ -44,13 +44,14 @@ function runBar(search: string, stored: Record<string, string> = {}) {
   };
   const document = {
     currentScript: { getAttribute: (name: string) => (name === 'data-hub' ? hub : null) },
-    body: { firstChild: null, insertBefore: (el: { id: string; children: Array<{ href?: string }> }) => inserted.push(el) },
+    body: { firstChild: null, insertBefore: (el: { id: string; style: Record<string, string>; children: Array<{ href?: string }> }) => inserted.push(el) },
     getElementById: () => null,
     createElement: element,
     addEventListener() {},
   };
   vm.runInNewContext(code, {
     document,
+    window: { getComputedStyle: () => ({ marginTop: '0px', paddingTop: '8px', marginLeft: '0px', paddingLeft: '8px', marginRight: '0px', paddingRight: '8px' }) },
     location: { search, pathname: '/farm', hash: '' },
     history: { state: null, replaceState: (_s: unknown, _t: string, url: string) => replaced.push(url) },
     sessionStorage: {
@@ -74,6 +75,8 @@ describe('barra de volta ao hub da Ravena', () => {
     expect(inserted[0].children[0].href).toBe(RAVENA_HUB_URL);
     expect(replaced).toEqual(['/farm?id=x&token=t']);
     expect(storage.get('ravena-hub-bar')).toBe('1');
+    expect(inserted[0].style.margin).toBe('-8px -8px 8px -8px');
+    expect(inserted[0].style.width).toBe('calc(100% + 16px)');
   });
 
   it('sem ?hub=1 e sem marca não mostra nada', () => {
