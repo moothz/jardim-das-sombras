@@ -77,6 +77,29 @@ export interface EconomyPlayers {
   ledger: { available: false };
   players: EconomyPlayer[];
   flows: never[];
+  nextCursor: string | null;
+}
+
+export const PLAYERS_PAGE_MAX = 1000;
+
+export interface PlayersPage {
+  limit: number;
+  after: string | null;
+}
+
+export function parsePlayersPage(query: { limit?: unknown; cursor?: unknown } | undefined): PlayersPage {
+  const { limit, cursor } = query ?? {};
+  let parsedLimit = PLAYERS_PAGE_MAX;
+  if (limit !== undefined) {
+    if (typeof limit !== 'string' || !/^\d{1,4}$/.test(limit) || Number(limit) < 1 || Number(limit) > PLAYERS_PAGE_MAX) {
+      throw new DomainError(`Parâmetro "limit" deve ser um inteiro de 1 a ${PLAYERS_PAGE_MAX}.`, 'INVALID_PAYLOAD', 400);
+    }
+    parsedLimit = Number(limit);
+  }
+  if (cursor !== undefined && (typeof cursor !== 'string' || cursor.length < 1 || cursor.length > 512)) {
+    throw new DomainError('Parâmetro "cursor" inválido.', 'INVALID_PAYLOAD', 400);
+  }
+  return { limit: parsedLimit, after: typeof cursor === 'string' ? cursor : null };
 }
 
 const EPOCH_MS = /^\d{1,16}$/;
@@ -232,17 +255,21 @@ export async function getEconomySummary(
 /**
  * Todo jogador com saldo diferente de zero (inclui negativos, como `total` do resumo), em ordem de id.
  * Nome: playerName, senão farmName, senão null. Sem extrato, a janela não filtra nada: só volta no eco.
+ * Em páginas de até `limit` jogadores: `nextCursor` (último id da página, null na última) vai em `cursor` no pedido seguinte.
  */
 export async function getEconomyPlayers(
   prisma: PrismaClient,
   window: SummaryWindow,
   now: number = Date.now(),
+  page: PlayersPage = { limit: PLAYERS_PAGE_MAX, after: null },
 ): Promise<EconomyPlayers> {
-  const rows = await prisma.player.findMany({
-    where: { coins: { not: 0 } },
+  const fetched = await prisma.player.findMany({
+    where: { coins: { not: 0 }, ...(page.after === null ? {} : { id: { gt: page.after } }) },
     select: { id: true, playerName: true, farmName: true, coins: true },
     orderBy: { id: 'asc' },
+    take: page.limit + 1,
   });
+  const rows = fetched.slice(0, page.limit);
   return {
     currency: 'petalitas',
     schemaVersion: SCHEMA_VERSION,
@@ -258,5 +285,6 @@ export async function getEconomyPlayers(
       lastActiveAt: null,
     })),
     flows: [],
+    nextCursor: fetched.length > page.limit ? rows[rows.length - 1].id : null,
   };
 }

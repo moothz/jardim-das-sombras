@@ -3,6 +3,7 @@ import { requireBotApiKey } from '../plugins/auth.js';
 import {
   getEconomyPlayers,
   getEconomySummary,
+  parsePlayersPage,
   parsePlayersWindow,
   parseSummaryOptions,
   parseSummaryWindow,
@@ -75,8 +76,8 @@ export const internalRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
-  // GET /internal/economy/players?from=<epoch_ms>&to=<epoch_ms> — saldo por jogador (janela de até 8 dias)
-  fastify.get<{ Querystring: { from?: string; to?: string } }>(
+  // GET /internal/economy/players?from=<epoch_ms>&to=<epoch_ms>[&limit=][&cursor=] — saldo por jogador (janela de até 8 dias), em páginas
+  fastify.get<{ Querystring: { from?: string; to?: string; limit?: string; cursor?: string } }>(
     '/internal/economy/players',
     { preHandler: [requireBotApiKey] },
     async (req, reply) => {
@@ -84,8 +85,10 @@ export const internalRoutes: FastifyPluginAsync = async (fastify) => {
         const now = Date.now();
         const window = parsePlayersWindow(req.query, now);
         setAttrs({ 'jds.economy.window_ms': window.to - window.from }, span);
-        const r = await getEconomyPlayers(fastify.prisma, window, now);
-        setAttrs({ 'jds.economy.players': r.players.length }, span);
+        const page = parsePlayersPage(req.query);
+        setAttrs({ 'jds.economy.page_limit': page.limit, 'jds.economy.cursor': page.after !== null }, span);
+        const r = await getEconomyPlayers(fastify.prisma, window, now, page);
+        setAttrs({ 'jds.economy.players': r.players.length, 'jds.economy.has_more': r.nextCursor !== null }, span);
         return r;
       });
       return reply.send(result);

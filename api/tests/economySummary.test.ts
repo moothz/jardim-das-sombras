@@ -431,12 +431,69 @@ describe.skipIf(!DB_URL)('GET /internal/economy/summary (Postgres)', () => {
           { id: 'p-c', name: null, platform: null, balance: -50, balanceAtWindowEnd: null, lastActiveAt: null },
         ],
         flows: [],
+        nextCursor: null,
       });
 
       const span = exporter.getFinishedSpans().find((s) => s.name === 'economy players')!;
       expect(span.attributes['app.outcome']).toBe('ok');
       expect(span.attributes['jds.economy.players']).toBe(3);
       expect(JSON.stringify(span.attributes)).not.toContain('p-a');
+    });
+
+    describe('páginas', () => {
+      const ids = (pages: any[]) => pages.flatMap((p) => p.players.map((x: any) => x.id));
+      const allPages = async (limit: number) => {
+        const pages: any[] = [];
+        let cursor: string | null = null;
+        do {
+          const res: any = await players(`${okWindow()}&limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
+          expect(res.statusCode).toBe(200);
+          pages.push(res.json());
+          cursor = pages[pages.length - 1].nextCursor;
+        } while (cursor);
+        return pages;
+      };
+      const seed = (n: number) =>
+        app.prisma.player.createMany({ data: Array.from({ length: n }, (_, k) => ({ id: `pg-${String(k).padStart(4, '0')}`, coins: k + 1 })) });
+
+      it('percorrer as páginas dá os mesmos jogadores de uma página só, sem repetir', async () => {
+        await seed(25);
+        const [whole] = await allPages(1000);
+        expect(whole.nextCursor).toBeNull();
+        const pages = await allPages(10);
+        expect(pages.map((p) => p.players.length)).toEqual([10, 10, 5]);
+        expect(ids(pages)).toEqual(ids([whole]));
+        expect(new Set(ids(pages)).size).toBe(25);
+      });
+
+      it('última página cheia já vem com nextCursor null', async () => {
+        await seed(20);
+        expect((await allPages(10)).map((p) => p.players.length)).toEqual([10, 10]);
+      });
+
+      it('sem limit, a página tem o teto de 1000 jogadores', async () => {
+        await seed(1001);
+        const first = (await players(okWindow())).json();
+        expect(first.players).toHaveLength(1000);
+        const second = (await players(`${okWindow()}&cursor=${encodeURIComponent(first.nextCursor)}`)).json();
+        expect(second.players).toHaveLength(1);
+        expect(second.nextCursor).toBeNull();
+      });
+
+      it('o span marca limite, cursor e se há mais páginas', async () => {
+        await seed(3);
+        await players(`${okWindow()}&limit=2`);
+        const span = exporter.getFinishedSpans().find((s) => s.name === 'economy players')!;
+        expect(span.attributes['jds.economy.page_limit']).toBe(2);
+        expect(span.attributes['jds.economy.cursor']).toBe(false);
+        expect(span.attributes['jds.economy.has_more']).toBe(true);
+      });
+
+      it.each(['0', '1001', '-1', '1.5', 'abc'])('limit=%s → 400 INVALID_PAYLOAD', async (limit) => {
+        const res = await players(`${okWindow()}&limit=${limit}`);
+        expect(res.statusCode).toBe(400);
+        expect(res.json().code).toBe('INVALID_PAYLOAD');
+      });
     });
 
     it('banco vazio: players []', async () => {
