@@ -42,7 +42,16 @@ function runBar(search: string, stored: Record<string, string> = {}) {
     };
     return el;
   };
+  const rootStyle = new Map<string, string>();
+  const rootClasses = new Set<string>();
   const document = {
+    documentElement: {
+      style: {
+        setProperty: (k: string, v: string) => rootStyle.set(k, v),
+        removeProperty: (k: string) => rootStyle.delete(k),
+      },
+      classList: { add: (c: string) => rootClasses.add(c), remove: (c: string) => rootClasses.delete(c) },
+    },
     currentScript: { getAttribute: (name: string) => (name === 'data-hub' ? hub : null) },
     body: { firstChild: null, insertBefore: (el: { id: string; style: Record<string, string>; children: Array<{ href?: string }> }) => inserted.push(el) },
     getElementById: () => null,
@@ -61,7 +70,7 @@ function runBar(search: string, stored: Record<string, string> = {}) {
     },
     URLSearchParams,
   });
-  return { inserted, replaced, storage };
+  return { inserted, replaced, storage, rootStyle, rootClasses };
 }
 
 describe('barra de volta ao hub da Ravena', () => {
@@ -70,18 +79,21 @@ describe('barra de volta ao hub da Ravena', () => {
   });
 
   it('com ?hub=1 mostra a barra, guarda a marca e tira o parâmetro da URL', () => {
-    const { inserted, replaced, storage } = runBar('?id=x&token=t&hub=1');
+    const { inserted, replaced, storage, rootStyle, rootClasses } = runBar('?id=x&token=t&hub=1');
     expect(inserted).toHaveLength(1);
     expect(inserted[0].children[0].href).toBe(RAVENA_HUB_URL);
     expect(replaced).toEqual(['/farm?id=x&token=t']);
     expect(storage.get('ravena-hub-bar')).toBe('1');
     expect(inserted[0].style.margin).toBe('-8px -8px 8px -8px');
     expect(inserted[0].style.width).toBe('calc(100% + 16px)');
+    expect(rootStyle.get('--hub-bar-h')).toBe('44px');
+    expect(rootClasses.has('has-hub-bar')).toBe(true);
   });
 
   it('sem ?hub=1 e sem marca não mostra nada', () => {
-    const { inserted, replaced } = runBar('?id=x&token=t');
+    const { inserted, replaced, rootStyle } = runBar('?id=x&token=t');
     expect(inserted).toHaveLength(0);
+    expect(rootStyle.size).toBe(0);
     expect(replaced).toHaveLength(0);
   });
 

@@ -44,7 +44,9 @@ function codesOf(responses: LightMyRequestResponse[]) {
   return responses.map((r) => (r.statusCode === 200 ? 200 : `${r.statusCode} ${r.json().code}`)).sort();
 }
 
-describe.skipIf(!DB_URL)('gravação condicional sob requisições simultâneas (Postgres)', () => {
+// Cada teste roda ROUNDS rajadas de BURST pedidos: sozinho leva até ~2 s, mas na suíte inteira passa dos 5 s padrão.
+// Estourar o tempo deixa pedidos rodando, e o resetPlayer do teste seguinte entra em deadlock com eles.
+describe.skipIf(!DB_URL)('gravação condicional sob requisições simultâneas (Postgres)', { timeout: 30_000 }, () => {
   let app: FastifyInstance;
   let playerAuth: Record<string, string>;
   let round = 0;
