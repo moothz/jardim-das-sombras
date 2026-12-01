@@ -1170,7 +1170,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       /* Fixo na viewport: antes era absoluto no topo da coluna da fazenda e
          ficava fora da tela quando o jogador comprava/vendia rolado na sidebar. */
       position: fixed;
-      top: max(1rem, env(safe-area-inset-top));
+      top: calc(max(1rem, env(safe-area-inset-top)) + var(--hub-bar-h, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(-25px);
       background: rgba(18, 12, 28, 0.96);

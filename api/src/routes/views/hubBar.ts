@@ -48,6 +48,8 @@ const HUB_BAR_SCRIPT = `(function () {
 				sessionStorage.removeItem(KEY);
 			} catch (e) {}
 			bar.remove();
+			document.documentElement.style.removeProperty("--hub-bar-h");
+			document.documentElement.classList.remove("has-hub-bar");
 		});
 		const cs = window.getComputedStyle(document.body);
 		const px = function (a, b) {
@@ -61,6 +63,8 @@ const HUB_BAR_SCRIPT = `(function () {
 		bar.appendChild(link);
 		bar.appendChild(close);
 		document.body.insertBefore(bar, document.body.firstChild);
+		document.documentElement.style.setProperty("--hub-bar-h", "44px");
+		document.documentElement.classList.add("has-hub-bar");
 	}
 
 	if (document.body) mount();
