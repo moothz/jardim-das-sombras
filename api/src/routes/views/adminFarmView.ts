@@ -2777,7 +2777,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         });
         if (statusRes.ok) {
           const newStatus = await statusRes.json();
-          if (newStatus.slots) currentSlots = newStatus.slots;
+          if (newStatus.slots) {
+            currentSlots = newStatus.slots;
+            currentSlots.forEach(ensureSlotTimestamps);
+          }
           if (newStatus.buffs) updateBuffBanner(newStatus.buffs);
           if (newStatus.coins != null) {
             currentCoins = newStatus.coins;
@@ -3542,19 +3545,29 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       } catch (e) {}
     }
 
+    // Âncora os timestamps absolutos de colheita/morte de um canteiro. Idempotente:
+    // preserva harvestAtMs/witherAtMs já calculados e deriva o que falta a partir de
+    // harvestAt/witherAt (ISO do servidor) ou dos segundos restantes. Sem isso, um
+    // canteiro sem harvestAtMs é pulado pelo ticker e o countdown congela até o F5.
+    function ensureSlotTimestamps(slot) {
+      if (!slot.harvestAtMs) {
+        if (slot.harvestAt) {
+          slot.harvestAtMs = new Date(slot.harvestAt).getTime();
+        } else if (slot.remainingSecondsToHarvest) {
+          slot.harvestAtMs = Date.now() + (slot.remainingSecondsToHarvest * 1000);
+        }
+      }
+      if (!slot.witherAtMs) {
+        if (slot.witherAt) {
+          slot.witherAtMs = new Date(slot.witherAt).getTime();
+        } else if (slot.remainingSecondsToWither) {
+          slot.witherAtMs = Date.now() + (slot.remainingSecondsToWither * 1000);
+        }
+      }
+    }
+
     // Inicialização dos timestamps absolutos para cada canteiro
-    currentSlots.forEach(slot => {
-      if (slot.harvestAt) {
-        slot.harvestAtMs = new Date(slot.harvestAt).getTime();
-      } else if (slot.remainingSecondsToHarvest) {
-        slot.harvestAtMs = Date.now() + (slot.remainingSecondsToHarvest * 1000);
-      }
-      if (slot.witherAt) {
-        slot.witherAtMs = new Date(slot.witherAt).getTime();
-      } else if (slot.remainingSecondsToWither) {
-        slot.witherAtMs = Date.now() + (slot.remainingSecondsToWither * 1000);
-      }
-    });
+    currentSlots.forEach(ensureSlotTimestamps);
 
     function checkAndProgressSlotTimers() {
       const nowMs = Date.now();
@@ -3562,6 +3575,11 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
 
       for (const slot of currentSlots) {
         if (!slot.plantId || slot.stage === 'empty') continue;
+
+        // Self-healing: se currentSlots foi substituído por dados frescos do servidor
+        // (ex.: ao usar um item), os novos objetos não trazem harvestAtMs/witherAtMs.
+        // Reancora aqui para o ticker não pular o canteiro e o tempo continuar caindo.
+        ensureSlotTimestamps(slot);
 
         if (slot.stage === 'seed' || slot.stage === 'growing') {
           if (slot.harvestAtMs) {
@@ -3637,6 +3655,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
           if (modal) modal.style.display = 'flex';
         }
 
+        updateResetCountdown();
         checkAndProgressSlotTimers();
       }, 1000);
     }
