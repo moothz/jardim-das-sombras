@@ -153,6 +153,8 @@ O microsserviço disponibiliza mais de 30 endpoints organizados por domínio (Cu
 | **Super Admin** | `GET /super-admin`, `POST /super-admin/api/plants`, `POST /super-admin/api/reload` | Super Admin Password |
 
 Em `POST /farm/:user_id/sell`, `quantity` é um número inteiro maior que zero (omitido vale 1).
+Sementes não plantadas também podem ser vendidas de volta: passe o nome/id da semente (sem o prefixo `crop_`)
+e sem colheita da mesma espécie no inventário; o valor é `SEED_SELLBACK_PERCENT`% (40%) do `seedPrice`, sem multiplicador de buffs. Se houver colheita da espécie, a query sem prefixo vende a colheita; use `crop_<id>` para forçar colheita.
 
 📖 **Acesse a documentação completa com todos os parâmetros, esquemas JSON e exemplos em:**
 👉 **[`docs/API.md`](docs/API.md)**

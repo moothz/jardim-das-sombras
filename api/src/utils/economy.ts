@@ -41,6 +41,13 @@ export const FARM_COIN_MULTIPLIER_CAP = 2.0;
 export const FARM_GROWTH_REDUCTION_CAP = 0.75;
 export const FARM_GROWTH_MULTIPLIER_FLOOR = 0.1;
 
+/**
+ * Percentual (%) do seedPrice devolvido na venda de volta de sementes NÃO plantadas do inventário
+ * (compra por engano, sementes sobrando da sacola diária). Fica sempre abaixo de 100% para que
+ * comprar e vender de volta nunca gere Petalitas (sem loop de lucro na economia).
+ */
+export const SEED_SELLBACK_PERCENT = 40;
+
 const DEFAULT_BAG: DailyBagEconomy = { minPercent: 0.2, maxPercent: 0.4, floorMin: 150, floorMax: 300, cap: 6000 };
 
 export let dailyBag: DailyBagEconomy = DEFAULT_BAG;
