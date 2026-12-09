@@ -228,6 +228,18 @@ export class FarmService {
     };
   }
 
+  /**
+   * Marco de reset do ciclo diário: fixo às 03:00 BRT (06:00 UTC).
+   * Antes das 03:00 da manhã, o reset do ciclo atual foi ontem às 03:00.
+   */
+  private getDailyResetPoint(date: Date): Date {
+    const reset = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 6, 0, 0, 0));
+    if (date.getTime() < reset.getTime()) {
+      reset.setUTCDate(reset.getUTCDate() - 1);
+    }
+    return reset;
+  }
+
   public async getFarmStatus(playerId: string) {
     const player = await this.getOrCreatePlayer(playerId);
     const now = new Date();
@@ -260,12 +272,16 @@ export class FarmService {
       };
     });
 
+    const dailyResetPoint = this.getDailyResetPoint(now);
+    const dailyAvailable = !player.lastDailyAt || player.lastDailyAt.getTime() < dailyResetPoint.getTime();
+
     return {
       playerId: player.id,
       uuid: player.uuid,
       farmName: player.farmName || null,
       playerName: player.playerName || null,
       coins: player.coins,
+      dailyAvailable,
       stats: {
         totalPlanted: player.totalPlanted,
         totalHarvested: player.totalHarvested,
@@ -715,15 +731,7 @@ export class FarmService {
 
     // Reset diário fixo às 03:00 da madrugada (horário de Brasília / UTC-3 = 06:00 UTC)
     // Se o jogador coletou antes do último marco das 03:00, está elegível para coletar hoje!
-    const getResetPoint = (date: Date): Date => {
-      // 03:00 BRT corresponde a 06:00 UTC
-      const reset = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 6, 0, 0, 0));
-      if (date.getTime() < reset.getTime()) {
-        // Antes das 03:00 da manhã, o reset do ciclo atual foi ontem às 03:00
-        reset.setUTCDate(reset.getUTCDate() - 1);
-      }
-      return reset;
-    };
+    const getResetPoint = (date: Date): Date => this.getDailyResetPoint(date);
 
     const currentCycleReset = getResetPoint(now);
     const nextCycleReset = new Date(currentCycleReset.getTime() + 24 * 60 * 60 * 1000);
