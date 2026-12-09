@@ -12,6 +12,7 @@ import {
   FARM_COIN_MULTIPLIER_CAP,
   FARM_GROWTH_REDUCTION_CAP,
   FARM_GROWTH_MULTIPLIER_FLOOR,
+  SEED_SELLBACK_PERCENT,
 } from '../utils/economy.js';
 import { PLANTS, getBagPool, findPlant, DECORATIONS, findDecoration, CONSUMABLES, findConsumable } from '../utils/catalog.js';
 import { CanvasRendererService, isInsidePlantation } from './CanvasRendererService.js';
@@ -1004,7 +1005,7 @@ export class FarmService {
       throw new DomainError('Seu inventário está vazio!', 'SLOT_EMPTY', 400);
     }
 
-    let itemsToSell: Array<{ itemId: string; name: string; quantity: number; unitPrice: number }> = [];
+    let itemsToSell: Array<{ itemId: string; name: string; quantity: number; unitPrice: number; kind: 'crop' | 'seed' | 'decoration' }> = [];
 
     if (options.all) {
       const buffs = await this.getFarmBuffs(playerId);
@@ -1018,10 +1019,13 @@ export class FarmService {
             name: plant ? plant.name : inv.itemId,
             quantity: inv.quantity,
             unitPrice,
+            kind: 'crop',
           });
         }
       }
     } else if (options.itemId) {
+      const rawQuery = String(options.itemId).trim();
+      const explicitCrop = rawQuery.toLowerCase().startsWith('crop_');
       const plant = findPlant(options.itemId);
       const decor = !plant ? findDecoration(options.itemId) : null;
       if (!plant && !decor) {
@@ -1032,21 +1036,44 @@ export class FarmService {
         throw new DomainError(`O item "${decor.name}" é exclusivo VIP e não pode ser vendido!`, 'NOT_FOR_SALE', 400);
       }
 
-      const candidates = plant ? [`crop_${plant.id}`] : [decor!.id];
-      const invItem = userInventory.find((i) => candidates.includes(i.itemId) && i.quantity > 0);
-      if (!invItem || invItem.quantity < 1) {
-        throw new DomainError(`Você não possui colheitas de ${plant ? plant.name : decor!.name} para vender! (Sementes só podem ser plantadas, não vendidas)`, 'INSUFFICIENT_SEEDS', 400);
-      }
+      // Venda de volta de sementes NÃO plantadas: query sem prefixo crop_ e sem colheita no inventário.
+      // Vale SEED_SELLBACK_PERCENT% do seedPrice, sem multiplicador de buffs (reembolso parcial fixo).
+      const invCrop = plant ? userInventory.find((i) => i.itemId === `crop_${plant.id}` && i.quantity > 0) : undefined;
+      const invSeed = plant ? userInventory.find((i) => i.itemId === plant.id && i.quantity > 0) : undefined;
+      if (plant && !explicitCrop && !invCrop && invSeed) {
+        const unitPrice = Math.round((plant.seedPrice * SEED_SELLBACK_PERCENT) / 100);
+        const qty = Math.min(invSeed.quantity, requestedQuantity);
+        itemsToSell.push({
+          itemId: invSeed.itemId,
+          name: plant.name,
+          quantity: qty,
+          unitPrice,
+          kind: 'seed',
+        });
+      } else {
+        const candidates = plant ? [`crop_${plant.id}`] : [decor!.id];
+        const invItem = userInventory.find((i) => candidates.includes(i.itemId) && i.quantity > 0);
+        if (!invItem || invItem.quantity < 1) {
+          const missing = plant
+            ? `colheitas de ${plant.name}`
+            : `unidades de ${decor!.name}`;
+          const hint = plant
+            ? ` (Sementes de ${plant.name} não plantadas podem ser vendidas de volta por ${SEED_SELLBACK_PERCENT}% do preço de compra.)`
+            : '';
+          throw new DomainError(`Você não possui ${missing} para vender!${hint}`, 'INSUFFICIENT_SEEDS', 400);
+        }
 
-      const qty = Math.min(invItem.quantity, requestedQuantity);
-      const buffs = plant ? await this.getFarmBuffs(playerId) : null;
-      const unitPrice = plant ? Math.round(plant.sellPrice * buffs!.effectiveCoinMultiplier) : decor!.sellPrice;
-      itemsToSell.push({
-        itemId: invItem.itemId,
-        name: plant ? plant.name : decor!.name,
-        quantity: qty,
-        unitPrice,
-      });
+        const qty = Math.min(invItem.quantity, requestedQuantity);
+        const buffs = plant ? await this.getFarmBuffs(playerId) : null;
+        const unitPrice = plant ? Math.round(plant.sellPrice * buffs!.effectiveCoinMultiplier) : decor!.sellPrice;
+        itemsToSell.push({
+          itemId: invItem.itemId,
+          name: plant ? plant.name : decor!.name,
+          quantity: qty,
+          unitPrice,
+          kind: plant ? 'crop' : 'decoration',
+        });
+      }
     }
 
     if (itemsToSell.length === 0) {
@@ -1056,6 +1083,11 @@ export class FarmService {
     let totalCoinsEarned = 0;
     for (const it of itemsToSell) {
       totalCoinsEarned += it.unitPrice * it.quantity;
+    }
+
+    const seedsSold = itemsToSell.filter((it) => it.kind === 'seed').reduce((n, it) => n + it.quantity, 0);
+    if (seedsSold > 0) {
+      setAttrs({ 'jds.sell.seeds': seedsSold }, activeSpan());
     }
 
     await this.prisma.$transaction(async (tx) => {
@@ -1072,11 +1104,11 @@ export class FarmService {
         tx,
         itemsToSell.map((it) => ({
           playerId,
-          type: 'sell',
+          type: it.kind === 'seed' ? 'sell_seed' : 'sell',
           itemId: it.itemId,
           quantity: it.quantity,
           coinsDelta: it.unitPrice * it.quantity,
-          source: 'farm',
+          source: it.kind === 'seed' ? 'shop_sellback' : 'farm',
         }))
       );
     });

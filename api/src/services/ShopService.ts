@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { DomainError } from '../errors/DomainError.js';
 import { PLANTS, DECORATIONS, CONSUMABLES, findShopItem } from '../utils/catalog.js';
+import { SEED_SELLBACK_PERCENT } from '../utils/economy.js';
 import { withSpan, withTxSpans, activeSpan, setAttrs } from '../telemetry.js';
 
 /**
@@ -44,6 +45,7 @@ export class ShopService {
         category: p.category,
         price: p.seedPrice,
         sellPrice: p.sellPrice,
+        sellbackPrice: Math.round((p.seedPrice * SEED_SELLBACK_PERCENT) / 100),
         coinReward: p.coinReward,
         bonusType: p.bonusType,
         description: p.bonusDescription,

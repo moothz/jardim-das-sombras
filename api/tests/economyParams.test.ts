@@ -192,6 +192,7 @@ describe('GET /internal/economy/params', () => {
     ] as const) {
       flat(`farm.${name}`, economy[name], expected);
     }
+    flat('shop.SEED_SELLBACK_PERCENT', economy.SEED_SELLBACK_PERCENT, expected);
     expect(params).toEqual(expected);
 
     const [plantKey, plant] = Object.entries(PLANTS)[0];
@@ -215,6 +216,7 @@ describe('GET /internal/economy/params', () => {
     expect(params['farm.FARM_COIN_MULTIPLIER_CAP']).toBe(2);
     expect(params['farm.FARM_GROWTH_REDUCTION_CAP']).toBe(0.75);
     expect(params['farm.FARM_GROWTH_MULTIPLIER_FLOOR']).toBe(0.1);
+    expect(params['shop.SEED_SELLBACK_PERCENT']).toBe(40);
   });
 
   it('guarda: a regra também pega constante numérica sem export', () => {
