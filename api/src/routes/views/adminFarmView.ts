@@ -2844,7 +2844,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       // Free peripheral spawn coordinate
       const defaultSpawns = [
         { x: 200, y: 310 }, { x: 840, y: 340 }, { x: 150, y: 840 }, { x: 850, y: 840 },
-        { x: 260, y: 240 }, { x: 780, y: 250 }, { x: 920, y: 550 }, { x: 100, y: 550 },
+        { x: 260, y: 240 }, { x: 780, y: 250 }, { x: 920, y: 300 }, { x: 100, y: 300 },
       ];
       const spawn = defaultSpawns[placedDecorations.length % defaultSpawns.length];
 
