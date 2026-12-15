@@ -1042,6 +1042,9 @@ export class FarmService {
       const invSeed = plant ? userInventory.find((i) => i.itemId === plant.id && i.quantity > 0) : undefined;
       if (plant && !explicitCrop && !invCrop && invSeed) {
         const unitPrice = Math.round((plant.seedPrice * SEED_SELLBACK_PERCENT) / 100);
+        if (unitPrice <= 0) {
+          throw new DomainError(`As sementes de ${plant.name} não podem ser vendidas de volta!`, 'NOT_FOR_SALE', 400);
+        }
         const qty = Math.min(invSeed.quantity, requestedQuantity);
         itemsToSell.push({
           itemId: invSeed.itemId,
@@ -1051,8 +1054,9 @@ export class FarmService {
           kind: 'seed',
         });
       } else {
-        const candidates = plant ? [`crop_${plant.id}`] : [decor!.id];
-        const invItem = userInventory.find((i) => candidates.includes(i.itemId) && i.quantity > 0);
+        const invItem = plant
+          ? invCrop
+          : userInventory.find((i) => i.itemId === decor!.id && i.quantity > 0);
         if (!invItem || invItem.quantity < 1) {
           const missing = plant
             ? `colheitas de ${plant.name}`
