@@ -1948,7 +1948,8 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     function updateResetCountdown() {
       const el = document.getElementById('reset-time-val');
       if (el) {
-        el.innerText = formatResetCountdown();
+        const nextText = formatResetCountdown();
+        if (el.innerText !== nextText) el.innerText = nextText;
       }
     }
 
@@ -3639,6 +3640,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     // Ao alternar/voltar para a aba, recalcula instantaneamente os estágios com base no relógio real
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
+        updateResetCountdown();
         checkAndProgressSlotTimers();
       }
     });
