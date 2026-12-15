@@ -12,6 +12,7 @@ import {
   FARM_COIN_MULTIPLIER_CAP,
   FARM_GROWTH_REDUCTION_CAP,
   FARM_GROWTH_MULTIPLIER_FLOOR,
+  SEED_SELLBACK_PERCENT,
 } from './economy.js';
 
 /**
@@ -84,6 +85,9 @@ function groups(): Record<string, Record<string, Source>> {
       FARM_COIN_MULTIPLIER_CAP,
       FARM_GROWTH_REDUCTION_CAP,
       FARM_GROWTH_MULTIPLIER_FLOOR,
+    },
+    shop: {
+      SEED_SELLBACK_PERCENT,
     },
   };
 }

@@ -97,7 +97,7 @@ nunca é gravada (pode conter texto do usuário, ex. `Planta desconhecida: "<tex
 | `notify harvest` | `jds.notify.status_code`, `jds.notify.sent` (true só em 2xx), `app.outcome` (ok / rejected em 4xx / error em 5xx ou falha de rede, com `error.type`), `jds.notify.plant_types`, `server.address` |
 | `farm daily` | `jds.daily.coins`, `jds.daily.items`; `jds.tx.conflict=true` quando outra requisição resgatou a sacola entre a leitura e a gravação (vira `daily_already_claimed`) |
 | `farm daily tx` | transação do resgate da sacola; filhos `farm daily tx.begin`/`.write`/`.commit` |
-| `farm sell` | `jds.sell.all`, `jds.sell.items`, `jds.sell.coins`; `quantity` inválido vira `app.outcome=rejected` com `app.reject.reason=invalid_quantity` |
+| `farm sell` | `jds.sell.all`, `jds.sell.items`, `jds.sell.coins`, `jds.sell.seeds` (só quando há venda de volta de sementes, com a quantidade de sementes vendidas); `quantity` inválido vira `app.outcome=rejected` com `app.reject.reason=invalid_quantity` |
 | `farm use` | — |
 | `farm decorate` | `jds.decorate.op` = equip/unequip/batch, `jds.decorate.count` |
 | `farm rename` | — (o nome nunca vai para o span); `farmName` que não é texto nem `null` vira `app.outcome=rejected` com `app.reject.reason=invalid_payload` |

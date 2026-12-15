@@ -185,6 +185,7 @@ function buildPeriodSummary(
         if (ev.itemId) boughtMap.set(ev.itemId, (boughtMap.get(ev.itemId) ?? 0) + ev.quantity);
         break;
       case 'sell':
+      case 'sell_seed':
         itemsSold += ev.quantity;
         fromSales += ev.coinsDelta;
         break;

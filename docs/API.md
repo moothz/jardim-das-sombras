@@ -286,7 +286,7 @@ Usa um consumível ou elixir mágico da mochila do jogador.
 ```
 
 #### `POST /farm/:user_id/sell`
-Vende colheitas do inventário em troca de Petalitas.
+Vende colheitas do inventário em troca de Petalitas. Sementes não plantadas também podem ser vendidas de volta por 40% do `seedPrice` (constante `SEED_SELLBACK_PERCENT`, exposta em `GET /internal/economy/params` como `shop.SEED_SELLBACK_PERCENT`).
 - **Autenticação:** `x-api-key` ou User Token
 - **Corpo da Requisição (JSON):**
 ```json
@@ -301,7 +301,7 @@ Vende colheitas do inventário em troca de Petalitas.
   "quantity": 10
 }
 ```
-*Notas:* `quantity` é um número inteiro maior que zero (texto numérico não vale). Omitido vale 1; acima do estoque, vende o que houver. Outro valor, inclusive `0` e `null`, volta 400 `INVALID_QUANTITY` e nada muda.
+*Notas:* `quantity` é um número inteiro maior que zero (texto numérico não vale). Omitido vale 1; acima do estoque, vende o que houver. Outro valor, inclusive `0` e `null`, volta 400 `INVALID_QUANTITY` e nada muda. Para vender sementes, passe o id/nome da semente sem o prefixo `crop_` e sem colheita da espécie no inventário; com colheita no inventário, a query sem prefixo vende a colheita (use `crop_<id>` para forçar colheita). Itens de semente vêm em `soldItems` com `kind: "seed"` e evento `sell_seed` (source `shop_sellback`).
 - **Resposta Sucesso (200 OK):**
 ```json
 {
@@ -312,7 +312,8 @@ Vende colheitas do inventário em troca de Petalitas.
       "itemId": "crop_01_nightshade",
       "name": "Erva-Moura (Colhida)",
       "quantity": 10,
-      "unitPrice": 80
+      "unitPrice": 80,
+      "kind": "crop"
     }
   ],
   "newCoinsBalance": 2050
@@ -411,6 +412,7 @@ Retorna o catálogo completo de compra, com preços, restrições e limites diá
       "category": "economia",
       "price": 50,
       "sellPrice": 80,
+      "sellbackPrice": 20,
       "growthMinutes": 15,
       "dailyLimit": 10,
       "remainingToday": 7
