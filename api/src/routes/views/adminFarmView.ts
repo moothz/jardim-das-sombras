@@ -235,6 +235,25 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       color: #55f3a0;
       box-shadow: 0 0 10px rgba(85, 243, 160, 0.25);
     }
+    .stat-pill.daily-btn {
+      font-family: inherit;
+      background: linear-gradient(135deg, #2a1a0a, #3d2a10);
+      cursor: pointer;
+      user-select: none;
+      color: #ffd978;
+      border-color: #b8860b;
+      transition: all 0.2s ease;
+    }
+    .stat-pill.daily-btn:hover:not(:disabled) {
+      border-color: #ffd978;
+      box-shadow: 0 0 10px rgba(255, 217, 120, 0.4);
+    }
+    .stat-pill.daily-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      color: #a894b5;
+      border-color: #4a2d6e;
+    }
     .stat-pill.save-status {
       font-size: 0.8rem;
       color: #55f3a0;
@@ -1596,6 +1615,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       <div class="stat-pill save-status" id="val-save-status" style="display:none;" title="Status de salvamento">
         ● Salvo
       </div>
+      <button type="button" class="stat-pill daily-btn" id="btn-daily-bag" onclick="claimDailyBag(this)" title="${status.dailyAvailable ? 'Resgate a Sacola do Coveiro do Jardim Lutoso' : 'Sacola do Coveiro já resgatada hoje — volta às 03:00'}" ${status.dailyAvailable ? '' : 'disabled'}>
+        🎁 <span id="daily-bag-label">${status.dailyAvailable ? 'Sacola do Coveiro' : 'Sacola resgatada'}</span>
+      </button>
       <button type="button" class="stat-pill notif-btn" id="btn-toggle-notifs" onclick="toggleNotifs()" title="Notificações do Jardim" aria-label="Ativar ou desativar alertas do jardim">
         <span id="notif-icon">🔔</span> <span id="notif-label">Alertas</span>
       </button>
@@ -3883,6 +3905,57 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         await sellAllCrops();
       });
     });
+
+    // 🎁 Resgate diário: Sacola do Coveiro direto do painel web (sem comando no WhatsApp)
+    function setDailyBagState(available) {
+      const btn = document.getElementById('btn-daily-bag');
+      if (!btn) return;
+      btn.disabled = !available;
+      btn.title = available
+        ? 'Resgate a Sacola do Coveiro do Jardim Lutoso'
+        : 'Sacola do Coveiro já resgatada hoje — volta às 03:00';
+      const label = document.getElementById('daily-bag-label');
+      if (label) label.innerText = available ? 'Sacola do Coveiro' : 'Sacola resgatada';
+    }
+
+    async function claimDailyBag(btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch('/farm/' + USER_ID + '/daily', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + ADMIN_TOKEN },
+        });
+        if (res.status === 401 || res.status === 403) {
+          document.getElementById('expired-modal').style.display = 'flex';
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || data.error || 'Falha ao resgatar a sacola');
+
+        if (data.alreadyClaimed) {
+          showToast(data.message || 'Sacola do Coveiro já resgatada hoje.', true);
+          setDailyBagState(false);
+          return;
+        }
+
+        const itemsPart = (data.itemsWon || [])
+          .map((it) => it.count + 'x ' + (it.name || it.itemId))
+          .join(', ');
+        showToast('🎁 Sacola do Coveiro resgatada! +' + (data.coinsWon || 0).toLocaleString('pt-BR') + ' Ptl' + (itemsPart ? ' • Itens: ' + itemsPart : ''));
+
+        currentCoins = currentCoins + (data.coinsWon || 0);
+        updateCoinsDisplay();
+        setDailyBagState(false);
+
+        // Sementes da sacola entram no inventário: recarrega para sincronizar o estado completo
+        if ((data.itemsWon || []).length > 0) {
+          setTimeout(() => location.reload(), 2600);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+        setDailyBagState(true);
+      }
+    }
 
     // 10. Sincronização Dinâmica da Altura da Sidebar com a Fazenda no Desktop
     function syncSidebarHeight() {
