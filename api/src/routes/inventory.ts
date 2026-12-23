@@ -1,6 +1,13 @@
 import { FastifyPluginAsync } from 'fastify';
 import { PLANTS, DECORATIONS, CONSUMABLES } from '../utils/catalog.js';
 import { withSpan, setAttrs, userIdAttr } from '../telemetry.js';
+import { DomainError } from '../errors/DomainError.js';
+import { requireAuth } from '../plugins/auth.js';
+
+/** Só sementes e consumíveis (poções/elixires) podem ser favoritados. */
+function isFavoriteableItem(itemId: string): boolean {
+  return Boolean(PLANTS[itemId] || CONSUMABLES[itemId]);
+}
 
 export const inventoryRoutes: FastifyPluginAsync = async (fastify) => {
   // GET /inventory/:user_id
@@ -14,6 +21,7 @@ export const inventoryRoutes: FastifyPluginAsync = async (fastify) => {
           include: {
             inventory: true,
             decorations: true,
+            favoriteItems: { orderBy: { createdAt: 'asc' } },
           },
         });
         setAttrs({ 'jds.inventory.found': !!p, 'jds.inventory.items': p?.inventory.length ?? 0 });
@@ -26,6 +34,7 @@ export const inventoryRoutes: FastifyPluginAsync = async (fastify) => {
         userId: req.params.user_id,
         coins: 0,
         items: [],
+        favorites: [],
       });
     }
 
@@ -50,7 +59,72 @@ export const inventoryRoutes: FastifyPluginAsync = async (fastify) => {
       userId: player.id,
       coins: player.coins,
       items,
+      favorites: (player.favoriteItems ?? []).map((f) => f.itemId),
       equippedDecorations: player.decorations,
     });
   });
+
+  // POST /inventory/:user_id/favorites/:itemId — favorita (idempotente)
+  fastify.post<{ Params: { user_id: string; itemId: string } }>(
+    '/inventory/:user_id/favorites/:itemId',
+    { preHandler: [requireAuth] },
+    async (req) => {
+      return withSpan(
+        'inventory favorite add',
+        { attributes: { 'jds.user.id': userIdAttr(req.params.user_id) } },
+        async () => {
+          const { user_id: userId, itemId } = req.params;
+          if (!isFavoriteableItem(itemId)) {
+            throw new DomainError(
+              'Apenas sementes e poções/elixires podem ser favoritados.',
+              'ITEM_NOT_FOUND',
+              400,
+            );
+          }
+          const player = await fastify.prisma.player.findUnique({ where: { id: userId } });
+          if (!player) {
+            throw new DomainError('Jogador não encontrado.', 'PLAYER_NOT_FOUND', 404);
+          }
+          await fastify.prisma.playerFavoriteItem.upsert({
+            where: { playerId_itemId: { playerId: userId, itemId } },
+            update: {},
+            create: { playerId: userId, itemId },
+          });
+          setAttrs({ 'jds.inventory.favorite.itemId': itemId });
+          return { userId, itemId, favorited: true };
+        },
+      );
+    },
+  );
+
+  // DELETE /inventory/:user_id/favorites/:itemId — desfavorita (idempotente)
+  fastify.delete<{ Params: { user_id: string; itemId: string } }>(
+    '/inventory/:user_id/favorites/:itemId',
+    { preHandler: [requireAuth] },
+    async (req) => {
+      return withSpan(
+        'inventory favorite remove',
+        { attributes: { 'jds.user.id': userIdAttr(req.params.user_id) } },
+        async () => {
+          const { user_id: userId, itemId } = req.params;
+          if (!isFavoriteableItem(itemId)) {
+            throw new DomainError(
+              'Apenas sementes e poções/elixires podem ser favoritados.',
+              'ITEM_NOT_FOUND',
+              400,
+            );
+          }
+          const player = await fastify.prisma.player.findUnique({ where: { id: userId } });
+          if (!player) {
+            throw new DomainError('Jogador não encontrado.', 'PLAYER_NOT_FOUND', 404);
+          }
+          await fastify.prisma.playerFavoriteItem.deleteMany({
+            where: { playerId: userId, itemId },
+          });
+          setAttrs({ 'jds.inventory.favorite.itemId': itemId });
+          return { userId, itemId, favorited: false };
+        },
+      );
+    },
+  );
 };
