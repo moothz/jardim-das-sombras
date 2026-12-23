@@ -28,6 +28,7 @@ model Player {
   buffs           PlayerBuff[]
   harvestTotals   CropHarvestTotal[]
   events          FarmEvent[]
+  favoriteItems   PlayerFavoriteItem[]
 
   @@index([coins(sort: Desc)])
   @@index([totalHarvested(sort: Desc)])
@@ -122,6 +123,18 @@ model PlayerBuff {
 
   @@index([playerId, type])
   @@map("player_buffs")
+}
+
+model PlayerFavoriteItem {
+  id        Int      @id @default(autoincrement())
+  playerId  String
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  itemId    String   // ID de semente (PLANTS) ou consumível (CONSUMABLES)
+  createdAt DateTime @default(now())
+
+  @@unique([playerId, itemId])
+  @@index([playerId])
+  @@map("player_favorite_items")
 }
 
 model FarmEvent {

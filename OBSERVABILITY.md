@@ -106,6 +106,8 @@ nunca é gravada (pode conter texto do usuário, ex. `Planta desconhecida: "<tex
 | `shop buy` | `jds.shop.quantity`, `jds.shop.item_id`, `jds.shop.cost`; `jds.tx.conflict=true` quando outra compra gastou o saldo ou o limite diário entre a leitura e a gravação (vira `insufficient_coins` ou `player_limit_exceeded`) |
 | `shop buy tx` | transação da compra; filhos `shop buy tx.begin`/`.write`/`.commit` |
 | `inventory get` | `jds.inventory.found`, `jds.inventory.items` |
+| `inventory favorite add` | `POST /inventory/:user_id/favorites/:itemId`: `jds.inventory.favorite.itemId` |
+| `inventory favorite remove` | `DELETE /inventory/:user_id/favorites/:itemId`: `jds.inventory.favorite.itemId` |
 | `economy summary` | `GET /internal/economy/summary` (painel da economia): `jds.economy.window_ms`, `jds.economy.full_history` (from=0), `jds.economy.balances` (false com `balances=0`), `jds.economy.accounts` e `jds.economy.holders` (ausentes com `balances=0`), `jds.economy.ledger_available` (false: o Jardim ainda não tem extrato). Sem ID de jogador; parâmetro inválido vira `app.outcome=rejected` |
 | `economy players` | `GET /internal/economy/players` (saldo por jogador para o painel): `jds.economy.window_ms`, `jds.economy.page_limit`, `jds.economy.cursor` (veio cursor), `jds.economy.players` (jogadores da página, saldo diferente de zero), `jds.economy.has_more`. Os IDs ficam só na resposta, nunca no span; parâmetro inválido vira `app.outcome=rejected` |
 | `economy params` | `GET /internal/economy/params` (parâmetros de balanceamento para o painel): `jds.economy.params` (quantos parâmetros a rota devolveu). Sem ID de jogador |

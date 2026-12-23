@@ -100,7 +100,9 @@ Rotas de consulta pública (`GET /health`, `GET /farm/:user_id`, `GET /farm/:use
 |---|---|---|---|
 | `GET` | `/shop?user_id=:user_id` | Pública | Retorna sementes (1-12), consumíveis (31-34, 39) e enfeites (13-30), com limites diários restantes. Enfeites ocultos/VIP não aparecem. |
 | `POST` | `/shop/buy/:user_id` | `API_KEY` | Compra sementes, consumíveis ou enfeites. Retorna dados da compra e `stickerBase64` com a figurinha da badge. |
-| `GET` | `/inventory/:user_id` | Pública | Retorna inventário ordenado do jogador: colheitas, sementes, consumíveis e decorações. |
+| `GET` | `/inventory/:user_id` | Pública | Retorna inventário ordenado do jogador: colheitas, sementes, consumíveis e decorações, mais `favorites[]` (itemIds favoritados, por ordem de favoritar). |
+| `POST` | `/inventory/:user_id/favorites/:itemId` | `API_KEY` | Favorita uma semente (PLANTS) ou consumível (CONSUMABLES); idempotente. |
+| `DELETE` | `/inventory/:user_id/favorites/:itemId` | `API_KEY` | Desfavorita; idempotente. |
 | `GET` | `/rankings/wealth` | Pública | Placar dos 10 jogadores com maior saldo de Petalitas. |
 | `GET` | `/rankings/farmers` | Pública | Placar dos 10 jogadores com maior total de colheitas bem-sucedidas. |
 
