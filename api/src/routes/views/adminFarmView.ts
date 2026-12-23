@@ -308,7 +308,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       gap: 0.75rem;
       flex: 0 0 auto;
       width: var(--farm-size);
-      max-width: calc(100% - 400px - 1.75rem);
+      max-width: calc(100% - 700px - 3.5rem);
     }
     .farm-canvas-wrapper {
       position: relative;
@@ -561,6 +561,62 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       overflow: hidden;
       /* Altura inicial aproximada; syncSidebarHeight() iguala à coluna da fazenda */
       height: calc(var(--farm-size) + 120px);
+    }
+
+    /* Left: Consumíveis & Elixires — fixa no desktop, sempre visível ao lado do jardim */
+    .consumables-column {
+      flex: 0 0 260px;
+      min-width: 240px;
+      background: #130d20;
+      border: 1px solid #4a2d6e;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      height: calc(var(--farm-size) + 120px);
+      padding: 1rem 0.85rem;
+      align-self: flex-start;
+      position: sticky;
+      top: 1rem;
+    }
+    .consumables-column .items-grid {
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    }
+    /* Abas de visualização (só telas estreitas): Jardim / Consumíveis / Painel */
+    .view-nav {
+      display: none;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 1480px;
+      margin-bottom: 0.85rem;
+    }
+    .view-btn {
+      flex: 1;
+      background: #130d20;
+      border: 1px solid #4a2d6e;
+      border-bottom: 3px solid transparent;
+      border-radius: 12px 12px 0 0;
+      padding: 0.7rem 0.5rem;
+      color: #9f8fb3;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      color: #ffd978;
+      border-bottom-color: #ffd978;
+      background: rgba(107, 65, 156, 0.25);
+    }
+    /* Canteiro pronto à beira da morte (<= 5 min para apodrecer): vermelho urgente */
+    .farm-slot.urgent {
+      filter: drop-shadow(0 0 14px rgba(255, 80, 80, 0.85));
+    }
+    .slot-badge-mini.urgent {
+      color: #ffb3b3;
+      border-color: #ff6b6b;
+      box-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
     }
 
     /* Telas desktop baixas (HD 1280x720, notebooks): cabeçalho e botões mais compactos */
@@ -1375,11 +1431,24 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         flex-direction: column;
         align-items: center;
       }
-      .canvas-column, .sidebar-column {
+      .canvas-column, .sidebar-column, .consumables-column {
         max-width: 100%;
         width: 100%;
         min-width: 0;
       }
+      .consumables-column { position: static; height: auto !important; }
+      .view-nav {
+        display: flex;
+        position: sticky;
+        top: 0.5rem;
+        z-index: 45;
+      }
+      body[data-view="canvas"] .consumables-column,
+      body[data-view="canvas"] .sidebar-column { display: none; }
+      body[data-view="consumables"] .canvas-column,
+      body[data-view="consumables"] .sidebar-column { display: none; }
+      body[data-view="sidebar"] .canvas-column,
+      body[data-view="sidebar"] .consumables-column { display: none; }
       .sidebar-column {
         height: auto !important;
         max-height: none !important;
@@ -1502,6 +1571,8 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         padding: 0.4rem 0.6rem;
       }
       .dashboard { display: contents; }
+      .consumables-column { display: none; }
+      .view-nav { display: none; }
       .top-header {
         grid-column: 2;
         grid-row: 1;
@@ -1627,9 +1698,25 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     </div>
   </header>
 
+  <!-- Abas de visualização (telas estreitas) -->
+  <nav class="view-nav" aria-label="Visualização da fazenda">
+    <button type="button" class="view-btn active" data-view="canvas">🌱 Jardim</button>
+    <button type="button" class="view-btn" data-view="consumables">🧪 Consumíveis</button>
+    <button type="button" class="view-btn" data-view="sidebar">🎒 Painel</button>
+  </nav>
+
   <!-- Main Dashboard -->
   <main class="dashboard">
-    <!-- Left: Farm Visual Canvas -->
+    <!-- Left: Consumíveis & Elixires -->
+    <aside class="consumables-column" id="consumables-column">
+      <h3 class="section-title">
+        <span>⚗️ Consumíveis &amp; Elixires</span>
+        <small style="font-size:0.75rem; color:#dfb2ff;">Use antes de plantar/colher</small>
+      </h3>
+      <div class="items-grid" id="inventory-consumables-list" style="margin-top:0.75rem;"></div>
+    </aside>
+
+    <!-- Center: Farm Visual Canvas -->
     <div class="canvas-column">
       <!-- Toast Notification (Top of canvas-column) -->
       <div class="toast" id="toast"></div>
@@ -1680,14 +1767,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
             <small style="font-size:0.75rem; color:#55f3a0;">Clique em Plantar para semear</small>
           </h3>
           <div class="items-grid" id="inventory-seeds-list" style="margin-top:0.75rem;"></div>
-        </div>
-
-        <div>
-          <h3 class="section-title">
-            <span>⚗️ Consumíveis & Elixires</span>
-            <small style="font-size:0.75rem; color:#dfb2ff;">Efeitos e bônus imediatos</small>
-          </h3>
-          <div class="items-grid" id="inventory-consumables-list" style="margin-top:0.75rem;"></div>
         </div>
 
         <div>
@@ -2115,11 +2194,12 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
           : ((slot.stage === 'growing' || slot.stage === 'withered') ? (160 * coord.scale) : (100 * coord.scale));
 
         const isReady = slot.stage === 'ready';
+        const isUrgent = isReady && slot.remainingSecondsToWither != null && slot.remainingSecondsToWither <= 300;
         const isDropAnim = !!slot.isNewlyPlanted;
         delete slot.isNewlyPlanted;
 
         const el = document.createElement('div');
-        el.className = 'farm-slot' + (isReady ? ' ready' : '') + (isDropAnim ? ' seed-drop-anim' : '');
+        el.className = 'farm-slot' + (isReady ? ' ready' : '') + (isUrgent ? ' urgent' : '') + (isDropAnim ? ' seed-drop-anim' : '');
         el.id = 'farm-slot-' + slot.slotIndex;
         el.style.left = (coord.x / 1024 * 100) + '%';
         el.style.top = ((coord.y + 15) / 1024 * 100) + '%';
@@ -2141,7 +2221,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         let badgeText = '[' + slot.slotIndex + '] ☘ Em cultivo';
 
         if (slot.stage === 'ready') {
-          badgeClass += ' ready';
+          badgeClass += ' ready' + (isUrgent ? ' urgent' : '');
           const witherStr = slot.remainingSecondsToWither ? ' (' + formatConciseTime(slot.remainingSecondsToWither) + ')' : '';
           badgeText = '[' + slot.slotIndex + '] ✦ Colher!' + witherStr;
           el.title = '[' + slot.slotIndex + '] ' + plantName + ' pronta para colher! Tempo até a morte: ' + (slot.remainingSecondsToWither ? formatConciseTime(slot.remainingSecondsToWither) : baseWitherStr) + ' (Clique para colher!)';
@@ -2648,6 +2728,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         renderInventoryTab();
         renderShop();
         showToast('🌱 ' + actuallyPlanted + 'x ' + plantName + ' plantada(s) com sucesso!', false);
+        if (window.innerWidth <= 1100) setView('canvas');
       } catch (err) {
         showToast(err.message, true);
       }
@@ -3638,7 +3719,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
               const badgeEl = document.getElementById('slot-badge-' + slot.slotIndex);
               if (badgeEl) {
                 badgeEl.innerText = '[' + slot.slotIndex + '] ✦ Colher! (' + formatConciseTime(diffSecs) + ')';
+                badgeEl.classList.toggle('urgent', diffSecs <= 300);
               }
+              const slotEl = document.getElementById('farm-slot-' + slot.slotIndex);
+              if (slotEl) slotEl.classList.toggle('urgent', diffSecs <= 300);
             }
           }
         }
@@ -3683,6 +3767,18 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         checkAndProgressSlotTimers();
       }, 1000);
     }
+
+    // Abas de visualização (telas estreitas): alterna entre jardim, consumíveis e painel.
+    // No desktop (>1100px) as três colunas ficam visíveis e o botão só destaca a coluna.
+    function setView(view) {
+      if (document.body && document.body.dataset) document.body.dataset.view = view;
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      if (window.innerWidth <= 1100) window.scrollTo({ top: 0 });
+    }
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => setView(btn.dataset.view));
+    });
+    if (document.body && document.body.dataset) document.body.dataset.view = 'canvas';
 
     // 9. Tab Switching
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -3982,6 +4078,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     function syncSidebarHeight() {
       const sidebar = document.querySelector('.sidebar-column');
       const canvasCol = document.querySelector('.canvas-column');
+      const consumables = document.querySelector('.consumables-column');
       if (!sidebar || !canvasCol) return;
 
       if (window.innerWidth > 1100) {
@@ -3989,10 +4086,18 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         if (h > 300) {
           sidebar.style.height = h + 'px';
           sidebar.style.maxHeight = h + 'px';
+          if (consumables) {
+            consumables.style.height = h + 'px';
+            consumables.style.maxHeight = h + 'px';
+          }
         }
       } else {
         sidebar.style.height = '';
         sidebar.style.maxHeight = '';
+        if (consumables) {
+          consumables.style.height = '';
+          consumables.style.maxHeight = '';
+        }
       }
     }
 
