@@ -51,7 +51,11 @@ describe('GET /rankings/wealth — patrimônio líquido', () => {
       coins: 10,
       totalHarvested: 0,
       inventory: [{ itemId: 'item-inexistente', quantity: 5 }],
-      slots: [{ plantId: plant.id, stage: 'growing' }],
+      slots: [
+        { plantId: plant.id, stage: 'growing' },
+        { plantId: plant.id, stage: 'withered' },
+        { plantId: plant.id, stage: 'empty' },
+      ],
     });
     expect(worth).toEqual({ coins: 10, inventoryValue: 0, plantedValue: plant.seedPrice, netWorth: 10 + plant.seedPrice });
     expect(itemReferenceValue('')).toBe(0);

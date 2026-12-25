@@ -24,7 +24,7 @@ export function itemReferenceValue(itemId: string): number {
  * `sellPrice` quando já está pronto para colher.
  */
 export function slotReferenceValue(slot: { plantId: string | null; stage: string }): number {
-  if (!slot.plantId) return 0;
+  if (!slot.plantId || slot.stage === 'empty' || slot.stage === 'withered') return 0;
   const plant = PLANTS[slot.plantId];
   if (!plant) return 0;
   return slot.stage === 'ready' ? plant.sellPrice : plant.seedPrice;
