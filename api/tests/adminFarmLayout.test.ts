@@ -210,6 +210,17 @@ describe('Farm Admin: ajustes visuais (sacola, cards, retrato)', () => {
     expect(portrait).toContain('grid-template-columns: repeat(2, minmax(0, 1fr)) !important;');
   });
 
+  it('grids têm 2 itens por linha em desktop e mobile, nas duas abas laterais', () => {
+    const html = renderWith(true);
+    const base = html.slice(html.indexOf('    .items-grid {'), html.indexOf('    .item-card {'));
+    expect(base).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));');
+    expect(html).not.toContain('minmax(230px');
+    expect(html).not.toContain('minmax(135px');
+    expect(html).not.toContain('minmax(150px');
+    expect(html).toContain('.inventory-column .items-grid, .commerce-column .items-grid');
+    expect(html).not.toContain('Clique em Plantar para semear');
+  });
+
   it('estrela de favorito das sementes fica no header, não no rodapé', () => {
     const html = renderWith(true);
     const fn = html.slice(html.indexOf('function renderInventorySeeds'), html.indexOf('async function plantSeedFromInventory'));

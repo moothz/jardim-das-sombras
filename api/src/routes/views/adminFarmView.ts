@@ -883,9 +883,11 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       justify-content: space-between;
       align-items: center;
     }
+    /* Colunas laterais estreitas: 2 itens por linha em ambas as abas
+       (Inventário e Comércio), desktop e mobile. */
     .items-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.85rem;
     }
     .item-card {
@@ -1531,7 +1533,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     }
 
     @media (max-width: 1100px) and (orientation: portrait) {
-      .inventory-column .items-grid {
+      .inventory-column .items-grid, .commerce-column .items-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
     }
@@ -1570,10 +1572,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         font-size: 0.8rem;
       }
       .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 0.5rem !important;
       }
-      .inventory-column .items-grid {
+      .inventory-column .items-grid, .commerce-column .items-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
       .top-header .brand h1 {
@@ -1649,8 +1651,8 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         position: static;
         overflow: visible;
       }
-      .inventory-column .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+      .inventory-column .items-grid, .commerce-column .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
       .top-header {
         grid-column: 2;
@@ -1709,7 +1711,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       .tab-btn, .subtab-btn { padding: 0.5rem 0.25rem !important; font-size: 0.78rem !important; }
       .subtab-pane { padding: 0.75rem; }
       .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 0.5rem !important;
       }
       .item-name {
@@ -1801,7 +1803,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         <div>
           <h3 class="section-title">
             <span>🌱 Sementes Disponíveis</span>
-            <small style="font-size:0.75rem; color:#55f3a0;">Clique em Plantar para semear</small>
           </h3>
           <div class="items-grid" id="inventory-seeds-list" style="margin-top:0.75rem;"></div>
         </div>
