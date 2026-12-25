@@ -116,7 +116,11 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
      */
     :root {
       --chrome-h: 236px;
-      --farm-size: clamp(460px, calc(100dvh - var(--chrome-h)), 900px);
+      /* Sem piso fixo alto: em janela menor que o fullscreen o dvh real é
+         menor que a altura da tela e o piso de 460px estourava a dobra. A
+         barra do hub (44px, quando ativa) entra via --hub-bar-h, definido
+         pelo hubBar; quando está desligada, o fallback é 0. */
+      --farm-size: clamp(280px, calc(100dvh - var(--chrome-h) - var(--hub-bar-h, 0px)), 900px);
     }
     
     body {
@@ -559,8 +563,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      /* Altura inicial aproximada; syncSidebarHeight() iguala à coluna da fazenda */
-      height: calc(var(--farm-size) + 120px);
+      /* Altura inicial igual à da fazenda; syncSidebarHeight() ajusta para
+         a altura real da coluna do canvas (ações + banner incluídos). */
+      height: var(--farm-size);
     }
 
     /* Left: Consumíveis & Elixires — fixa no desktop, sempre visível ao lado do jardim */
@@ -575,7 +580,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       flex-direction: column;
       overflow-y: auto;
       overflow-x: hidden;
-      height: calc(var(--farm-size) + 120px);
+      /* Altura inicial igual à da fazenda; syncSidebarHeight() ajusta para
+         a altura real da coluna do canvas. */
+      height: var(--farm-size);
       padding: 1rem 0.85rem;
       align-self: flex-start;
       position: sticky;
@@ -1086,6 +1093,27 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       cursor: not-allowed;
     }
 
+    /* Botão de favorito (★) nos cards de sementes e consumíveis */
+    .fav-btn {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: 1px solid #4a2d6e;
+      border-radius: 50%;
+      color: #9f8fb3;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .fav-btn:hover { border-color: #ffd978; color: #ffd978; }
+    .fav-btn.active {
+      color: #ffd978;
+      border-color: #ffd978;
+      background: rgba(255, 217, 120, 0.15);
+      box-shadow: 0 0 8px rgba(255, 217, 120, 0.4);
+    }
+
     /* Botao Adicionar ao Carrinho (Item 7) */
     .btn-add-cart {
       background: transparent;
@@ -1436,7 +1464,16 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         width: 100%;
         min-width: 0;
       }
-      .consumables-column { position: static; height: auto !important; }
+      .consumables-column {
+        position: static;
+        height: auto !important;
+        max-height: none !important;
+        /* Sem rolagem aninhada: a base tem overflow-y:auto com altura fixa,
+           o que cortava os cards no retrato. Aqui a página rola (igual à
+           sidebar) e o conteúdo cresce sem corte. */
+        overflow: visible !important;
+        flex: 0 0 auto;
+      }
       .view-nav {
         display: flex;
         position: sticky;
@@ -1571,8 +1608,34 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         padding: 0.4rem 0.6rem;
       }
       .dashboard { display: contents; }
-      .consumables-column { display: none; }
+      /* O bloco ≤1100 esconde colunas por body[data-view] e o valor inicial
+         é 'canvas' — sem revogar, sidebar e consumíveis ficam invisíveis e
+         a view-nav (única forma de trocar) também está oculta: beco sem
+         saída. Em landscape tudo fica visível: fazenda à esquerda, painel
+         e consumíveis à direita, rolando com a página. */
+      body[data-view="canvas"] .sidebar-column,
+      body[data-view="consumables"] .sidebar-column,
+      body[data-view="sidebar"] .sidebar-column { display: flex; }
+      body[data-view="canvas"] .canvas-column,
+      body[data-view="consumables"] .canvas-column,
+      body[data-view="sidebar"] .canvas-column { display: flex; }
+      body[data-view="canvas"] .consumables-column,
+      body[data-view="consumables"] .consumables-column,
+      body[data-view="sidebar"] .consumables-column { display: flex; }
       .view-nav { display: none; }
+      .consumables-column {
+        display: flex;
+        grid-column: 2;
+        grid-row: 3;
+        width: auto;
+        height: auto !important;
+        max-height: none !important;
+        position: static;
+        overflow: visible;
+      }
+      .consumables-column .items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+      }
       .top-header {
         grid-column: 2;
         grid-row: 1;
@@ -1851,6 +1914,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     const FARM_UUID = ${jsonForScript(status.uuid)};
     const EXPIRES_AT = ${expiresAt};
     let FARM_NAME = ${jsonForScript(status.farmName || '')};
+    // Favoritos (sementes e consumíveis) vindos do status; alternados via
+    // POST/DELETE /inventory/:user_id/favorites/:itemId.
+    const FAVORITE_IDS = new Set(${jsonForScript(status.favorites || [])});
 
     function openFarmNameModal() {
       const modal = document.getElementById('farm-name-modal');
@@ -2623,7 +2689,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     function renderInventorySeeds() {
       const container = document.getElementById('inventory-seeds-list');
       if (!container) return;
-      const seedsInInv = inventoryItems.filter(i => i.type === 'seed' && i.quantity > 0);
+      const seedsInInv = inventoryItems
+        .filter(i => i.type === 'seed' && i.quantity > 0)
+        // Favoritos primeiro (ordem estável entre os demais).
+        .sort((a, b) => Number(FAVORITE_IDS.has(b.baseId || b.itemId)) - Number(FAVORITE_IDS.has(a.baseId || a.itemId)));
 
       if (seedsInInv.length === 0) {
         container.innerHTML = '<p style="color:#8c7d9e; font-size:12px; grid-column:1/-1;">Nenhuma semente no inventário. Compre na Loja ao lado!</p>';
@@ -2662,6 +2731,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
                 <button class="btn-subaction" \${canPlant ? 'data-action-key="plant:' + plantId + '"' : 'disabled'} onclick="runLocked(event, () => plantSeedFromInventory('\${plantId}', '\${it.name.replace(/'/g, \"\\\\'\")}', 3))">3x</button>
                 <button class="btn-subaction" \${canPlant ? 'data-action-key="plant:' + plantId + '"' : 'disabled'} onclick="runLocked(event, () => plantSeedFromInventory('\${plantId}', '\${it.name.replace(/'/g, \"\\\\'\")}', 9))">9x</button>
               </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:-0.35rem;">
+              <button type="button" class="fav-btn \${FAVORITE_IDS.has(plantId) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(plantId)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${plantId}', this)">★</button>
             </div>
           </div>
         \`;
@@ -2796,7 +2868,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     function renderInventoryConsumables() {
       const container = document.getElementById('inventory-consumables-list');
       if (!container) return;
-      const consumablesInInv = inventoryItems.filter(i => i.type === 'consumable' && i.quantity > 0);
+      const consumablesInInv = inventoryItems
+        .filter(i => i.type === 'consumable' && i.quantity > 0)
+        .sort((a, b) => Number(FAVORITE_IDS.has(b.baseId || b.itemId)) - Number(FAVORITE_IDS.has(a.baseId || a.itemId)));
 
       if (consumablesInInv.length === 0) {
         container.innerHTML = '<p style="color:#8c7d9e; font-size:12px; grid-column:1/-1;">Nenhum elixir ou consumível no momento. Adquira na Loja ao lado!</p>';
@@ -2805,6 +2879,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
 
       container.innerHTML = consumablesInInv.map(it => {
         const spriteSrc = it.spriteName ? '/farm/sprites/consumables/' + it.spriteName : '';
+        const favKey = it.baseId || it.itemId;
         return \`
           <div class="item-card type-consumable">
             <div class="item-card-header">
@@ -2813,6 +2888,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
                 <div class="item-name">\${it.catalogIndex ? '[ID:' + it.catalogIndex + '] ' : ''}\${it.name}</div>
                 <div class="item-sub">Qtd na mochila: <strong>x\${it.quantity}</strong></div>
               </div>
+              <button type="button" class="fav-btn \${FAVORITE_IDS.has(favKey) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(favKey)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${favKey}', this)">★</button>
             </div>
             \${it.description ? '<div class="item-desc">' + it.description + '</div>' : ''}
             <div class="item-meta-pills">
@@ -2897,6 +2973,29 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         showToast(data.message || '⚗️ Item utilizado com sucesso!');
       } catch (err) {
         showToast(err.message, true);
+      }
+    }
+
+    // Favorita/desfavorita semente ou consumível (rotas do #44), com
+    // atualização otimista e reversão em caso de erro.
+    async function toggleFavorite(itemId, btn) {
+      const fav = !FAVORITE_IDS.has(itemId);
+      if (fav) FAVORITE_IDS.add(itemId); else FAVORITE_IDS.delete(itemId);
+      if (btn) {
+        btn.classList.toggle('active', fav);
+        btn.setAttribute('aria-pressed', String(fav));
+      }
+      try {
+        const res = await fetch('/inventory/' + USER_ID + '/favorites/' + encodeURIComponent(itemId), {
+          method: fav ? 'POST' : 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + ADMIN_TOKEN },
+        });
+        if (!res.ok) throw new Error('Falha ao ' + (fav ? 'favoritar' : 'desfavoritar') + ' o item.');
+        renderInventoryTab();
+      } catch (err) {
+        if (fav) FAVORITE_IDS.delete(itemId); else FAVORITE_IDS.add(itemId);
+        renderInventoryTab();
+        showToast(err.message || 'Erro de comunicação.', true);
       }
     }
 

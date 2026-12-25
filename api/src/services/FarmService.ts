@@ -56,6 +56,7 @@ export class FarmService {
         slots: { orderBy: { slotIndex: 'asc' } },
         decorations: { orderBy: { slotIndex: 'asc' } },
         inventory: true,
+        favoriteItems: { orderBy: { createdAt: 'asc' } },
       },
     });
 
@@ -75,6 +76,7 @@ export class FarmService {
           slots: { orderBy: { slotIndex: 'asc' } },
           decorations: { orderBy: { slotIndex: 'asc' } },
           inventory: true,
+          favoriteItems: { orderBy: { createdAt: 'asc' } },
         },
       });
     }
@@ -298,6 +300,7 @@ export class FarmService {
         y: d.y,
       })),
       inventory: player.inventory,
+      favorites: (player.favoriteItems ?? []).map((f) => f.itemId),
     };
   }
 

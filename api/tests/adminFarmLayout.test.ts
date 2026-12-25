@@ -77,4 +77,37 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     const html = render();
     expect(html).toContain("if (window.innerWidth <= 1100) setView('canvas');");
   });
+
+  it('escala o farm-size para baixo sem piso de 460px e desconta a barra do hub', () => {
+    const html = render();
+    expect(html).toContain('clamp(280px, calc(100dvh - var(--chrome-h) - var(--hub-bar-h, 0px)), 900px)');
+    expect(html).not.toContain('clamp(460px');
+  });
+
+  it('revoga o gating de body[data-view] no landscape (sidebar/consumíveis visíveis)', () => {
+    const html = render();
+    const landscape = html.slice(html.indexOf('@media (max-width: 1100px) and (orientation: landscape)'));
+    expect(landscape).toContain('body[data-view="canvas"] .sidebar-column');
+    expect(landscape).toContain('body[data-view="sidebar"] .consumables-column');
+    expect(landscape).toContain('grid-row: 3');
+    // O landscape não pode mais esconder a coluna de consumíveis.
+    expect(landscape).not.toContain('.consumables-column { display: none; }');
+  });
+
+  it('não corta consumíveis no retrato: sem overflow aninhado na coluna', () => {
+    const html = render();
+    const narrowStart = html.indexOf('@media (max-width: 1100px) {');
+    const narrow = html.slice(narrowStart, html.indexOf('@media (max-width: 600px)', narrowStart));
+    expect(narrow).toContain('overflow: visible !important;');
+    expect(narrow).toContain('max-height: none !important;');
+  });
+
+  it('expõe o botão de favoritar (★) e a alternância via rotas de favoritos', () => {
+    const html = render();
+    expect(html).toContain('const FAVORITE_IDS = new Set(');
+    expect(html).toContain('function toggleFavorite(');
+    expect(html).toContain("'/inventory/' + USER_ID + '/favorites/'");
+    expect(html).toContain('class="fav-btn');
+    expect(html).toContain('.fav-btn.active');
+  });
 });
