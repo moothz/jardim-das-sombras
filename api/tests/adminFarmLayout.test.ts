@@ -149,8 +149,9 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     expect(html).toContain('const FAVORITE_IDS = new Set(');
     expect(html).toContain('function toggleFavorite(');
     expect(html).toContain("'/inventory/' + USER_ID + '/favorites/'");
-    expect(html).toContain('class="fav-btn');
-    expect(html).toContain('.fav-btn.active');
+    expect(html).toContain('thumb-wrap');
+    expect(html).toContain('.fav-star.active');
+    expect(html).not.toContain('fav-btn');
   });
 });
 
@@ -221,17 +222,31 @@ describe('Farm Admin: ajustes visuais (sacola, cards, retrato)', () => {
     expect(html).not.toContain('Clique em Plantar para semear');
   });
 
-  it('estrela de favorito das sementes fica no header, não no rodapé', () => {
+  it('estrela de favorito fica dentro da foto (thumb-wrap), não no header', () => {
     const html = renderWith(true);
     const fn = html.slice(html.indexOf('function renderInventorySeeds'), html.indexOf('async function plantSeedFromInventory'));
-    expect(fn.indexOf('class="fav-btn')).toBeGreaterThan(-1);
-    expect(fn.indexOf('class="fav-btn')).toBeLessThan(fn.indexOf('action-multi-container'));
-    expect(fn).not.toContain('justify-content:flex-end');
+    expect(fn.indexOf('thumb-wrap')).toBeGreaterThan(-1);
+    expect(fn.indexOf('thumb-wrap')).toBeLessThan(fn.indexOf('action-multi-container'));
+    expect(fn).toContain('fav-star');
+    expect(fn).not.toContain('fav-btn');
     // Sem inline margin-top vencendo o margin-top:auto (bottom) de Usar/Plantar
     expect(html).not.toContain('style="margin-top:0.4rem;"');
     expect(html).not.toContain('style="margin-top: 0.35rem;"');
     // Atributo class fechado corretamente no container de ações das sementes
     expect(fn).toContain('<div class="action-multi-container ${canPlant ? \'\' : \'is-disabled\'}">');
+  });
+
+  it('cards: xN só em negrito, nome completo, Comprar, pill sem "Venda:" e vender empilhado', () => {
+    const html = renderWith(true);
+    expect(html).not.toContain('Qtd na mochila');
+    const itemNameRule = html.slice(html.indexOf('    .item-name {'), html.indexOf('    .item-sub {'));
+    expect(itemNameRule).toContain('white-space: normal;');
+    expect(itemNameRule).not.toContain('text-overflow: ellipsis');
+    expect(html).toContain('data-subtab="sub-shop">🛒 Comprar</button>');
+    expect(html).not.toContain('🏪 Loja</button>');
+    expect(html).not.toContain('Venda: ');
+    expect(html).toContain('item-card-actions sell-actions');
+    expect(html).toContain('.item-card-actions.sell-actions');
   });
 });
 
