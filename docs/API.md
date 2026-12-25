@@ -499,14 +499,14 @@ Retorna a mochila completa do jogador com colheitas, sementes, decorações e co
 ### 3.6. Rankings & Comunidade
 
 #### `GET /rankings/wealth`
-Top 10 jogadores com maior riqueza acumulada em Petalitas.
+Top 10 jogadores com maior patrimônio líquido: `coins` + valor de referência do inventário (sementes, colheitas, consumíveis e decorações no catálogo) + cultivos plantados. Ordenado por `netWorth` desc.
 - **Query Params:** `limit` (padrão: 10, máx: 50)
 - **Resposta:**
 ```json
 {
   "type": "wealth",
   "ranking": [
-    { "rank": 1, "userId": "551188888888", "coins": 9500000, "totalHarvested": 1240 }
+    { "rank": 1, "userId": "551188888888", "coins": 9500000, "totalHarvested": 1240, "inventoryValue": 120000, "plantedValue": 40000, "netWorth": 9660000 }
   ]
 }
 ```
