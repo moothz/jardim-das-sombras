@@ -591,31 +591,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     .consumables-column .items-grid {
       grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     }
-    /* Abas de visualização (só telas estreitas): Jardim / Consumíveis / Painel */
-    .view-nav {
-      display: none;
-      gap: 0.5rem;
-      width: 100%;
-      max-width: 1480px;
-      margin-bottom: 0.85rem;
-    }
-    .view-btn {
-      flex: 1;
-      background: #130d20;
-      border: 1px solid #4a2d6e;
-      border-bottom: 3px solid transparent;
-      border-radius: 12px 12px 0 0;
-      padding: 0.7rem 0.5rem;
-      color: #9f8fb3;
-      font-family: 'Cinzel', serif;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .view-btn.active {
-      color: #ffd978;
-      border-bottom-color: #ffd978;
-      background: rgba(107, 65, 156, 0.25);
-    }
     /* Canteiro pronto à beira da morte (<= 5 min para apodrecer): vermelho urgente */
     .farm-slot.urgent {
       filter: drop-shadow(0 0 14px rgba(255, 80, 80, 0.85));
@@ -1474,18 +1449,13 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         overflow: visible !important;
         flex: 0 0 auto;
       }
-      .view-nav {
-        display: flex;
-        position: sticky;
-        top: 0.5rem;
-        z-index: 45;
-      }
-      body[data-view="canvas"] .consumables-column,
-      body[data-view="canvas"] .sidebar-column { display: none; }
-      body[data-view="consumables"] .canvas-column,
-      body[data-view="consumables"] .sidebar-column { display: none; }
-      body[data-view="sidebar"] .canvas-column,
-      body[data-view="sidebar"] .consumables-column { display: none; }
+      /* Dualidade: no desktop (>1100px) as três colunas ficam lado a lado;
+         no mobile não há abas de visualização — uma única rolagem da
+         página, na ordem jardim -> consumíveis -> painel (usar o elixir
+         antes de plantar, sem trocar de visão nem voltar). */
+      .canvas-column { order: 1; }
+      .consumables-column { order: 2; }
+      .sidebar-column { order: 3; }
       .sidebar-column {
         height: auto !important;
         max-height: none !important;
@@ -1608,21 +1578,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         padding: 0.4rem 0.6rem;
       }
       .dashboard { display: contents; }
-      /* O bloco ≤1100 esconde colunas por body[data-view] e o valor inicial
-         é 'canvas' — sem revogar, sidebar e consumíveis ficam invisíveis e
-         a view-nav (única forma de trocar) também está oculta: beco sem
-         saída. Em landscape tudo fica visível: fazenda à esquerda, painel
-         e consumíveis à direita, rolando com a página. */
-      body[data-view="canvas"] .sidebar-column,
-      body[data-view="consumables"] .sidebar-column,
-      body[data-view="sidebar"] .sidebar-column { display: flex; }
-      body[data-view="canvas"] .canvas-column,
-      body[data-view="consumables"] .canvas-column,
-      body[data-view="sidebar"] .canvas-column { display: flex; }
-      body[data-view="canvas"] .consumables-column,
-      body[data-view="consumables"] .consumables-column,
-      body[data-view="sidebar"] .consumables-column { display: flex; }
-      .view-nav { display: none; }
       .consumables-column {
         display: flex;
         grid-column: 2;
@@ -1760,13 +1715,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       </button>
     </div>
   </header>
-
-  <!-- Abas de visualização (telas estreitas) -->
-  <nav class="view-nav" aria-label="Visualização da fazenda">
-    <button type="button" class="view-btn active" data-view="canvas">🌱 Jardim</button>
-    <button type="button" class="view-btn" data-view="consumables">🧪 Consumíveis</button>
-    <button type="button" class="view-btn" data-view="sidebar">🎒 Painel</button>
-  </nav>
 
   <!-- Main Dashboard -->
   <main class="dashboard">
@@ -2800,7 +2748,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         renderInventoryTab();
         renderShop();
         showToast('🌱 ' + actuallyPlanted + 'x ' + plantName + ' plantada(s) com sucesso!', false);
-        if (window.innerWidth <= 1100) setView('canvas');
       } catch (err) {
         showToast(err.message, true);
       }
@@ -3866,18 +3813,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         checkAndProgressSlotTimers();
       }, 1000);
     }
-
-    // Abas de visualização (telas estreitas): alterna entre jardim, consumíveis e painel.
-    // No desktop (>1100px) as três colunas ficam visíveis e o botão só destaca a coluna.
-    function setView(view) {
-      if (document.body && document.body.dataset) document.body.dataset.view = view;
-      document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-      if (window.innerWidth <= 1100) window.scrollTo({ top: 0 });
-    }
-    document.querySelectorAll('.view-btn').forEach(btn => {
-      btn.addEventListener('click', () => setView(btn.dataset.view));
-    });
-    if (document.body && document.body.dataset) document.body.dataset.view = 'canvas';
 
     // 9. Tab Switching
     document.querySelectorAll('.tab-btn').forEach(btn => {
