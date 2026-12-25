@@ -219,6 +219,8 @@ describe('Farm Admin: ajustes visuais (sacola, cards, retrato)', () => {
     // Sem inline margin-top vencendo o margin-top:auto (bottom) de Usar/Plantar
     expect(html).not.toContain('style="margin-top:0.4rem;"');
     expect(html).not.toContain('style="margin-top: 0.35rem;"');
+    // Atributo class fechado corretamente no container de ações das sementes
+    expect(fn).toContain('<div class="action-multi-container ${canPlant ? \'\' : \'is-disabled\'}">');
   });
 });
 

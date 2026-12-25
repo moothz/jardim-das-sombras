@@ -566,12 +566,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
       display: flex;
       flex-direction: column;
-      overflow-y: auto;
-      overflow-x: hidden;
+      overflow: hidden;
       /* Altura inicial igual à da fazenda; syncSidebarHeight() ajusta para
          a altura real da coluna do canvas. */
       height: var(--farm-size);
-      padding: 1rem 0.85rem;
       align-self: flex-start;
       position: sticky;
       top: 1rem;
@@ -595,7 +593,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       .btn-quick { padding: 0.5rem 1rem; }
       .canvas-column { gap: 0.6rem; }
       .farm-buff-banner { padding: 0.45rem 1rem; }
-      .tab-btn { padding: 0.75rem 0.5rem; }
+      .subtab-btn { padding: 0.65rem 0.5rem; }
     }
 
     /* Sub-abas (Inventário: Elixires/Sementes; Comércio: Loja/Vender) */
@@ -1709,7 +1707,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       }
       .subtab-nav { top: 0; }
       .tab-btn, .subtab-btn { padding: 0.5rem 0.25rem !important; font-size: 0.78rem !important; }
-      .tab-content { padding: 0.75rem; }
+      .subtab-pane { padding: 0.75rem; }
       .items-grid {
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
         gap: 0.5rem !important;
@@ -2733,7 +2731,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
               \${growthStr ? '<span class="meta-pill" title="Tempo de cultivo até a colheita">⏱️ ' + growthStr + '</span>' : ''}
               \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 ' + witherStr + '</span>' : ''}
             </div>
-            <div class="action-multi-container \${canPlant ? '' : 'is-disabled'}>
+            <div class="action-multi-container \${canPlant ? '' : 'is-disabled'}">
               <div class="action-mini-header \${canPlant ? '' : 'disabled'}">
                 \${canPlant ? '🌱 Plantar' : 'Sem Canteiro Livre'}
               </div>
