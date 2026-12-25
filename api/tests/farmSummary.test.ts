@@ -222,8 +222,9 @@ describe('FarmSummaryService (unit)', () => {
       slotCoordinates: {},
     });
 
-    expect(html).toContain('data-tab="tab-summary"');
-    expect(html).toContain('id="tab-summary"');
+    expect(html).toContain('id="btn-open-summary"');
+    expect(html).toContain('id="summary-modal"');
+    expect(html).toContain('id="summary-body"');
     expect(html).toContain('data-period="today"');
     expect(html).toContain('data-period="d7"');
     expect(html).toContain('data-period="d15"');

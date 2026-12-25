@@ -29,25 +29,35 @@ function render() {
 }
 
 describe('Farm Admin: layout em três colunas com abas', () => {
-  it('ordena consumíveis à esquerda, jardim no centro e painel à direita', () => {
+  it('ordena Inventário à esquerda, jardim no centro e Comércio à direita', () => {
     const html = render();
-    const left = html.indexOf('class="consumables-column"');
+    const left = html.indexOf('class="inventory-column"');
     const center = html.indexOf('class="canvas-column"');
-    const right = html.indexOf('class="sidebar-column"');
+    const right = html.indexOf('class="commerce-column"');
     expect(left).toBeGreaterThan(-1);
     expect(center).toBeGreaterThan(left);
     expect(right).toBeGreaterThan(center);
   });
 
-  it('mantém #inventory-consumables-list na coluna esquerda, fora da aba Inventário', () => {
+  it('Inventário tem sub-abas Elixires e Sementes, sem subtítulo', () => {
     const html = render();
-    const left = html.slice(html.indexOf('class="consumables-column"'), html.indexOf('class="canvas-column"'));
+    const left = html.slice(html.indexOf('class="inventory-column"'), html.indexOf('class="canvas-column"'));
+    expect(left).toContain('data-subtab="sub-elixirs"');
+    expect(left).toContain('data-subtab="sub-seeds"');
     expect(left).toContain('id="inventory-consumables-list"');
-    expect(left).toContain('Consumíveis');
-    const inventory = html.slice(html.indexOf('id="tab-inventory"'), html.indexOf('id="tab-shop"'));
-    expect(inventory).not.toContain('inventory-consumables-list');
-    expect(inventory).toContain('id="inventory-seeds-list"');
-    expect(inventory).toContain('id="all-decors-list"');
+    expect(left).toContain('id="inventory-seeds-list"');
+    expect(left).toContain('id="all-decors-list"');
+    expect(left).not.toContain('Use antes de plantar');
+  });
+
+  it('Comércio unifica Loja e Vender em sub-abas', () => {
+    const html = render();
+    const right = html.slice(html.indexOf('class="commerce-column"'), html.indexOf('</main>'));
+    expect(right).toContain('data-subtab="sub-shop"');
+    expect(right).toContain('data-subtab="sub-sell"');
+    expect(right).toContain('id="shop-items-list"');
+    expect(right).toContain('id="sell-items-list"');
+    expect(html).not.toContain('data-tab=');
   });
 
   it('não usa abas de visualização: fluxo único de rolagem no mobile', () => {
@@ -59,14 +69,14 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     const narrowStart = html.indexOf('@media (max-width: 1100px) {');
     const narrow = html.slice(narrowStart, html.indexOf('@media (max-width: 600px)', narrowStart));
     expect(narrow).toContain('.canvas-column { order: 1; }');
-    expect(narrow).toContain('.consumables-column { order: 2; }');
-    expect(narrow).toContain('.sidebar-column { order: 3; }');
+    expect(narrow).toContain('.inventory-column { order: 2; }');
+    expect(narrow).toContain('.commerce-column { order: 3; }');
   });
 
-  it('sincroniza a altura da coluna de consumíveis com a do canvas', () => {
+  it('sincroniza a altura das colunas laterais com a do canvas', () => {
     const html = render();
-    expect(html).toContain("document.querySelector('.consumables-column')");
-    expect(html).toContain('consumables.style.height');
+    expect(html).toContain("document.querySelector('.inventory-column')");
+    expect(html).toContain('inventory.style.height');
   });
 
   it('destaca canteiros prontos à beira da morte (<= 300s) como urgentes', () => {
@@ -93,7 +103,7 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     const landscape = html.slice(html.indexOf('@media (max-width: 1100px) and (orientation: landscape)'));
     expect(landscape).toContain('grid-row: 3');
     expect(landscape).toContain('grid-column: 2');
-    expect(landscape).not.toContain('.consumables-column { display: none; }');
+    expect(landscape).not.toContain('.inventory-column { display: none; }');
   });
 
   it('não corta consumíveis no retrato: sem overflow aninhado na coluna', () => {
@@ -116,11 +126,11 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     expect(html).not.toContain('top-actions-bar');
   });
 
-  it('título de consumíveis empilha título e subtítulo em linhas separadas', () => {
+  it('coluna Inventário usa header simples, sem título empilhado nem subtítulo', () => {
     const html = render();
-    expect(html).toContain('<h3 class="section-title consumables-title">');
-    expect(html).toContain('.section-title.consumables-title');
-    expect(html).toContain('flex-direction: column;');
+    expect(html).toContain('<h3 class="column-header">🎒 Inventário</h3>');
+    expect(html).not.toContain('consumables-title');
+    expect(html).not.toContain('Use antes de plantar');
   });
 
   it('sino e sair são só ícone, sem texto', () => {
@@ -196,7 +206,7 @@ describe('Farm Admin: ajustes visuais (sacola, cards, retrato)', () => {
   it('consumíveis em retrato: 2 por linha (portrait <=1100 e <=600)', () => {
     const html = renderWith(true);
     const portrait = html.slice(html.indexOf('@media (max-width: 1100px) and (orientation: portrait)'));
-    expect(portrait).toContain('.consumables-column .items-grid');
+    expect(portrait).toContain('.inventory-column .items-grid');
     expect(portrait).toContain('grid-template-columns: repeat(2, minmax(0, 1fr)) !important;');
   });
 
@@ -209,5 +219,26 @@ describe('Farm Admin: ajustes visuais (sacola, cards, retrato)', () => {
     // Sem inline margin-top vencendo o margin-top:auto (bottom) de Usar/Plantar
     expect(html).not.toContain('style="margin-top:0.4rem;"');
     expect(html).not.toContain('style="margin-top: 0.35rem;"');
+  });
+});
+
+describe('Farm Admin: resumo em popup e header enxuto', () => {
+  it('resumo é popup aberto pela barra superior, sem aba', () => {
+    const html = render();
+    expect(html).toContain('id="btn-open-summary"');
+    expect(html).toContain('id="summary-modal"');
+    expect(html).toContain('id="summary-body"');
+    expect(html).toContain('function openSummary()');
+    expect(html).toContain('function closeSummary()');
+    expect(html).toContain('max-width: 760px');
+    expect(html).not.toContain('id="tab-summary"');
+  });
+
+  it('header mostra só "Jardim" e sem badge Admin', () => {
+    const html = render();
+    const header = html.slice(html.indexOf('<header class="top-header">'), html.indexOf('</header>'));
+    expect(header).toContain('Jardim<span id="header-farm-name">');
+    expect(header).not.toContain('badge-admin');
+    expect(html).not.toContain('.top-header .badge-admin');
   });
 });
