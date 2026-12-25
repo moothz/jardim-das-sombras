@@ -115,7 +115,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
      * alturas + paddings; é reduzido em telas baixas (ex.: HD 1280x720).
      */
     :root {
-      --chrome-h: 236px;
+      --chrome-h: 188px;
       /* Sem piso fixo alto: em janela menor que o fullscreen o dvh real é
          menor que a altura da tela e o piso de 460px estourava a dobra. A
          barra do hub (44px, quando ativa) entra via --hub-bar-h, definido
@@ -167,17 +167,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       color: #ffd978;
       text-shadow: 0 0 10px rgba(255, 217, 120, 0.4);
     }
-    .top-header .badge-admin {
-      background: #4a2175;
-      color: #ffea99;
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid #8e44ad;
-      font-weight: bold;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
     .header-center {
       position: absolute;
       left: 50%;
@@ -221,6 +210,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       border-color: #7a3a2d;
     }
     .stat-pill.notif-btn {
+      padding: 0.4rem 0.6rem;
       font-family: inherit;
       background: #100a1c;
       cursor: pointer;
@@ -273,7 +263,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       background: rgba(122, 31, 40, 0.85);
       color: #ffccd0;
       border: 1px solid #b52b38;
-      padding: 0.4rem 0.85rem;
+      padding: 0.4rem 0.6rem;
       border-radius: 20px;
       font-size: 0.82rem;
       font-weight: 700;
@@ -300,8 +290,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       justify-content: center;
       align-items: flex-start;
     }
-    /* Remove a dupla margem (inline margin + gap) acima do canvas */
-    .top-actions-bar { margin-bottom: 0; }
 
     /* Left: Interactive Canvas */
     .canvas-column {
@@ -312,7 +300,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       gap: 0.75rem;
       flex: 0 0 auto;
       width: var(--farm-size);
-      max-width: calc(100% - 700px - 3.5rem);
+      max-width: calc(100% - 560px - 3.5rem);
     }
     .farm-canvas-wrapper {
       position: relative;
@@ -552,10 +540,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       background: #b52b38;
     }
 
-    /* Right: Management Sidebar */
-    .sidebar-column {
+    /* Right: Comércio — coluna proporcional, mesma largura-base que a esquerda */
+    .commerce-column {
       flex: 1 1 0;
-      min-width: 380px;
+      min-width: 280px;
       background: #130d20;
       border: 1px solid #4a2d6e;
       border-radius: 16px;
@@ -568,28 +556,23 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       height: var(--farm-size);
     }
 
-    /* Left: Consumíveis & Elixires — fixa no desktop, sempre visível ao lado do jardim */
-    .consumables-column {
-      flex: 0 0 260px;
-      min-width: 240px;
+    /* Left: Inventário — coluna proporcional, fixa no desktop ao lado do jardim */
+    .inventory-column {
+      flex: 1 1 0;
+      min-width: 280px;
       background: #130d20;
       border: 1px solid #4a2d6e;
       border-radius: 16px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
       display: flex;
       flex-direction: column;
-      overflow-y: auto;
-      overflow-x: hidden;
+      overflow: hidden;
       /* Altura inicial igual à da fazenda; syncSidebarHeight() ajusta para
          a altura real da coluna do canvas. */
       height: var(--farm-size);
-      padding: 1rem 0.85rem;
       align-self: flex-start;
       position: sticky;
       top: 1rem;
-    }
-    .consumables-column .items-grid {
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     }
     /* Canteiro pronto à beira da morte (<= 5 min para apodrecer): vermelho urgente */
     .farm-slot.urgent {
@@ -603,51 +586,56 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
 
     /* Telas desktop baixas (HD 1280x720, notebooks): cabeçalho e botões mais compactos */
     @media (min-width: 1101px) and (max-height: 860px) {
-      :root { --chrome-h: 196px; }
+      :root { --chrome-h: 144px; }
       body { padding: 0.75rem 1rem; }
       .top-header { padding: 0.55rem 1.25rem; margin-bottom: 0.75rem; }
       .top-header .brand h1 { font-size: 1.25rem; }
       .btn-quick { padding: 0.5rem 1rem; }
       .canvas-column { gap: 0.6rem; }
       .farm-buff-banner { padding: 0.45rem 1rem; }
-      .tab-btn { padding: 0.75rem 0.5rem; }
+      .subtab-btn { padding: 0.65rem 0.5rem; }
     }
 
-    /* Sidebar Tabs */
-    .tab-nav {
+    /* Sub-abas (Inventário: Elixires/Sementes; Comércio: Loja/Vender) */
+    .column-header {
+      font-family: 'Metamorphous', 'Cinzel', serif;
+      font-size: 1.05rem;
+      color: #ffd978;
+      padding: 0.85rem 1.25rem 0.65rem;
+      border-bottom: 1px solid #3d235a;
+    }
+    .subtab-nav {
       display: flex;
       background: #0d0717;
       border-bottom: 2px solid #3d235a;
     }
-    .tab-btn {
+    .subtab-btn {
       flex: 1;
       background: transparent;
       border: none;
-      padding: 1rem 0.5rem;
+      padding: 0.8rem 0.5rem;
       color: #9f8fb3;
       font-family: 'Cinzel', serif;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       border-bottom: 3px solid transparent;
     }
-    .tab-btn:hover {
+    .subtab-btn:hover {
       color: #e8d8be;
       background: rgba(74, 45, 110, 0.15);
     }
-    .tab-btn.active {
+    .subtab-btn.active {
       color: #ffd978;
       background: rgba(107, 65, 156, 0.25);
       border-bottom-color: #ffd978;
     }
-
-    /* Tab Content Area */
-    .tab-content {
+    .subtab-pane {
       padding: 1.25rem;
       display: none;
       flex-direction: column;
@@ -655,10 +643,67 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       overflow-y: auto;
       flex: 1;
       min-height: 0;
-      max-height: none;
     }
-    .tab-content.active {
+    .subtab-pane.active {
       display: flex;
+    }
+    .stat-pill.summary-btn {
+      font-family: inherit;
+      cursor: pointer;
+      color: #ffd978;
+      transition: all 0.2s ease;
+    }
+    .stat-pill.summary-btn:hover {
+      border-color: #ffd978;
+      box-shadow: 0 0 10px rgba(255, 217, 120, 0.3);
+    }
+
+    /* Popup de página inteira do Resumo (largura limitada no desktop) */
+    .summary-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 4, 10, 0.88);
+      z-index: 1500;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .summary-overlay.open {
+      display: flex;
+    }
+    .summary-popup {
+      background: #130d20;
+      border: 1px solid #4a2d6e;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      width: 100%;
+      max-width: 760px;
+      max-height: calc(100dvh - 2rem);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+    }
+    .summary-popup-scroll {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-height: 0;
+    }
+    .btn-summary-close {
+      background: #7a1f28;
+      color: #fff;
+      border: 1px solid #b52b38;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .btn-summary-close:hover {
+      background: #b52b38;
     }
 
     /* Summary Tab */
@@ -1367,12 +1412,20 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       100% { opacity: 1; transform: scale(1.02); }
     }
 
-    /* Quick Action Buttons */
-    .quick-actions-bar {
+    /* Ações rápidas na barra superior (desktop e retrato) */
+    .header-actions {
       display: flex;
-      gap: 0.75rem;
-      width: 100%;
-      margin-top: 0.25rem;
+      gap: 0.5rem;
+      flex: 0 0 auto;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .header-actions .btn-quick {
+      flex: 0 0 auto;
+      padding: 0.4rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
     }
     .btn-quick {
       flex: 1;
@@ -1406,7 +1459,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       cursor: not-allowed;
       filter: grayscale(60%);
     }
-    .btn-quick .label-short { display: none; }
     .btn-quick.view-public {
       background: linear-gradient(135deg, #341c5c 0%, #522791 100%);
       color: #ffea99;
@@ -1434,12 +1486,12 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         flex-direction: column;
         align-items: center;
       }
-      .canvas-column, .sidebar-column, .consumables-column {
+      .canvas-column, .commerce-column, .inventory-column {
         max-width: 100%;
         width: 100%;
         min-width: 0;
       }
-      .consumables-column {
+      .inventory-column {
         position: static;
         height: auto !important;
         max-height: none !important;
@@ -1454,9 +1506,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
          página, na ordem jardim -> consumíveis -> painel (usar o elixir
          antes de plantar, sem trocar de visão nem voltar). */
       .canvas-column { order: 1; }
-      .consumables-column { order: 2; }
-      .sidebar-column { order: 3; }
-      .sidebar-column {
+      .inventory-column { order: 2; }
+      .commerce-column { order: 3; }
+      .commerce-column {
         height: auto !important;
         max-height: none !important;
         min-height: auto;
@@ -1465,16 +1517,22 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         overflow: clip;
       }
       /* Sem rolagem aninhada no mobile/tablet: a lista rola com a página e as
-         abas ficam presas no topo, sempre ao alcance do polegar. */
-      .tab-content {
+         sub-abas ficam presas no topo, sempre ao alcance do polegar. */
+      .tab-content, .subtab-pane {
         max-height: none;
         overflow: visible;
       }
-      .tab-nav {
+      .tab-nav, .subtab-nav {
         position: sticky;
         top: 0;
         z-index: 40;
         box-shadow: 0 6px 12px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    @media (max-width: 1100px) and (orientation: portrait) {
+      .inventory-column .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
     }
 
@@ -1504,7 +1562,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         padding: 0.3rem 0.65rem;
         font-size: 0.78rem;
       }
-      .quick-actions-bar {
+      .header-actions {
         gap: 0.5rem;
       }
       .btn-quick {
@@ -1514,6 +1572,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       .items-grid {
         grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)) !important;
         gap: 0.5rem !important;
+      }
+      .inventory-column .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
       .top-header .brand h1 {
         line-height: 1.2;
@@ -1543,7 +1604,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       .item-card h4 {
         font-size: 0.82rem !important;
       }
-      .tab-btn {
+      .tab-btn, .subtab-btn {
         padding: 0.65rem 0.5rem !important;
         font-size: 0.82rem !important;
       }
@@ -1562,11 +1623,11 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       :root {
         --landscape-actions-h: 34px;
         --landscape-banner-h: 28px;
-        --farm-size: min(calc(100dvh - 0.8rem - var(--landscape-actions-h) - var(--landscape-banner-h) - 0.8rem), 56vw);
+        --farm-size: min(calc(100dvh - 0.8rem - var(--landscape-banner-h) - 0.8rem), 56vw);
       }
       /* Sem bônus ativo o banner some e a fazenda ganha essa altura */
       :root:has(#farm-buff-banner[style*="none"]) {
-        --farm-size: min(calc(100dvh - 0.8rem - var(--landscape-actions-h) - 0.4rem), 56vw);
+        --farm-size: min(calc(100dvh - 0.8rem - 0.4rem), 56vw);
       }
       /* Grid na página: fazenda ocupa a coluna esquerda inteira (altura total)
          e o cabeçalho vai para o topo da coluna direita, acima da sidebar. */
@@ -1578,7 +1639,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         padding: 0.4rem 0.6rem;
       }
       .dashboard { display: contents; }
-      .consumables-column {
+      .inventory-column {
         display: flex;
         grid-column: 2;
         grid-row: 3;
@@ -1588,7 +1649,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         position: static;
         overflow: visible;
       }
-      .consumables-column .items-grid {
+      .inventory-column .items-grid {
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
       }
       .top-header {
@@ -1596,13 +1657,12 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         grid-row: 1;
         width: auto;
         max-width: none;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         padding: 0.3rem 0.6rem;
         margin-bottom: 0.4rem;
         gap: 0.5rem;
       }
-      .btn-quick .label-long { display: none; }
-      .btn-quick .label-short { display: inline; }
+      .header-actions { order: 3; width: 100%; }
       .top-header .brand { min-width: 0; gap: 0.35rem; }
       .top-header .brand h1 {
         font-size: 1rem;
@@ -1611,7 +1671,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         text-overflow: ellipsis;
         min-width: 0;
       }
-      .top-header .badge-admin, #notif-label { display: none; }
       .header-stats { flex-wrap: nowrap; gap: 0.35rem; flex-shrink: 0; }
       .stat-pill, .btn-logout { padding: 0.25rem 0.55rem; font-size: 0.75rem; }
       .canvas-column {
@@ -1624,8 +1683,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         max-width: var(--farm-size);
         gap: 0.4rem;
       }
-      .quick-actions-bar { gap: 0.4rem; margin-top: 0; }
-      .btn-quick {
+      .header-actions .btn-quick {
         height: var(--landscape-actions-h);
         padding: 0 0.4rem;
         font-size: 0.7rem;
@@ -1641,15 +1699,15 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         white-space: nowrap;
         overflow: hidden;
       }
-      .sidebar-column {
+      .commerce-column {
         grid-column: 2;
         grid-row: 2;
         width: auto;
         min-width: 0;
       }
-      .tab-nav { top: 0; }
-      .tab-btn { padding: 0.5rem 0.25rem !important; font-size: 0.78rem !important; }
-      .tab-content { padding: 0.75rem; }
+      .subtab-nav { top: 0; }
+      .tab-btn, .subtab-btn { padding: 0.5rem 0.25rem !important; font-size: 0.78rem !important; }
+      .subtab-pane { padding: 0.75rem; }
       .items-grid {
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
         gap: 0.5rem !important;
@@ -1667,7 +1725,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     @media (pointer: coarse) {
       .btn-subaction { min-height: 40px; }
       .btn-action, .btn-add-cart { min-height: 38px; }
-      .tab-btn { min-height: 44px; }
+      .tab-btn, .subtab-btn { min-height: 44px; }
       .btn-cart-minus { width: 32px; height: 32px; }
       .decor-pin .btn-remove-decor { width: 24px; height: 24px; line-height: 24px; font-size: 13px; }
       .stat-pill.notif-btn, .btn-logout { min-height: 34px; }
@@ -1693,9 +1751,16 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
   <!-- Top Navigation Header -->
   <header class="top-header">
     <div class="brand">
-      <h1>${t('gameEmoji')} ${t('gameName')}<span id="header-farm-name">${status.farmName ? ` - ${escapeHtml(status.farmName)}` : ''}</span></h1>
+      <h1>${t('gameEmoji')} Jardim<span id="header-farm-name">${status.farmName ? ` - ${escapeHtml(status.farmName)}` : ''}</span></h1>
       <button class="btn-edit-farm-name" id="btn-edit-farm-name" onclick="openFarmNameModal()" title="Editar nome do jardim" aria-label="Editar nome do jardim" style="background:transparent; border:none; cursor:pointer; font-size:1.1rem; margin-left:6px;">✏️</button>
-      <span class="badge-admin">Admin</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-quick harvest-all" id="btn-harvest-all" onclick="harvestAllFromCanvas()" title="Colhe todos os canteiros prontos de uma só vez">
+        <span>🌾 Colher Tudo (<span id="ready-slots-count">0</span>)</span>
+      </button>
+      <a class="btn-quick view-public" id="btn-view-public" href="/farm?id=${status.uuid}&public=1" target="_blank" title="Ver como as outras pessoas vêem o seu jardim">
+        👁️ Compartilhar!
+      </a>
     </div>
     <div class="header-stats">
       <div class="stat-pill" title="Petalitas">
@@ -1704,43 +1769,57 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       <div class="stat-pill save-status" id="val-save-status" style="display:none;" title="Status de salvamento">
         ● Salvo
       </div>
-      <button type="button" class="stat-pill daily-btn" id="btn-daily-bag" onclick="claimDailyBag(this)" title="${status.dailyAvailable ? 'Resgate a Sacola do Coveiro do Jardim Lutoso' : 'Sacola do Coveiro já resgatada hoje — volta às 03:00'}" ${status.dailyAvailable ? '' : 'disabled'}>
-        🎁 <span id="daily-bag-label">${status.dailyAvailable ? 'Sacola do Coveiro' : 'Sacola resgatada'}</span>
+      ${status.dailyAvailable ? `<button type="button" class="stat-pill daily-btn" id="btn-daily-bag" onclick="claimDailyBag(this)" title="Resgate a Sacola do Coveiro do Jardim Lutoso">
+        🎁 <span id="daily-bag-label">Sacola do Coveiro</span>
+      </button>` : ''}
+      <button type="button" class="stat-pill summary-btn" id="btn-open-summary" onclick="openSummary()" title="Abrir o resumo da fazenda" aria-label="Abrir resumo da fazenda">
+        📊 Resumo
       </button>
       <button type="button" class="stat-pill notif-btn" id="btn-toggle-notifs" onclick="toggleNotifs()" title="Notificações do Jardim" aria-label="Ativar ou desativar alertas do jardim">
-        <span id="notif-icon">🔔</span> <span id="notif-label">Alertas</span>
+        <span id="notif-icon">🔔</span>
       </button>
-      <button type="button" class="btn-logout" id="btn-logout" onclick="logoutFarm()" title="Sair da sessão administrativa">
-        🚪 Sair
+      <button type="button" class="btn-logout" id="btn-logout" onclick="logoutFarm()" title="Sair da sessão administrativa" aria-label="Sair">
+        🚪
       </button>
     </div>
   </header>
 
   <!-- Main Dashboard -->
   <main class="dashboard">
-    <!-- Left: Consumíveis & Elixires -->
-    <aside class="consumables-column" id="consumables-column">
-      <h3 class="section-title">
-        <span>⚗️ Consumíveis &amp; Elixires</span>
-        <small style="font-size:0.75rem; color:#dfb2ff;">Use antes de plantar/colher</small>
-      </h3>
-      <div class="items-grid" id="inventory-consumables-list" style="margin-top:0.75rem;"></div>
+    <!-- Left: Inventário (Elixires / Sementes) -->
+    <aside class="inventory-column" id="inventory-column">
+      <h3 class="column-header">🎒 Inventário</h3>
+      <nav class="subtab-nav">
+        <button type="button" class="subtab-btn active" data-subtab="sub-elixirs">⚗️ Elixires</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-seeds">🌱 Sementes</button>
+      </nav>
+      <div class="subtab-pane active" id="sub-elixirs">
+        <div class="items-grid" id="inventory-consumables-list"></div>
+      </div>
+      <div class="subtab-pane" id="sub-seeds">
+
+        <div>
+          <h3 class="section-title">
+            <span>🌱 Sementes Disponíveis</span>
+            <small style="font-size:0.75rem; color:#55f3a0;">Clique em Plantar para semear</small>
+          </h3>
+          <div class="items-grid" id="inventory-seeds-list" style="margin-top:0.75rem;"></div>
+        </div>
+
+        <div>
+          <h3 class="section-title">
+            <span>🏛️ Enfeites e Decorações</span>
+            <small style="font-size:0.75rem; color:#ffd978;">Terreno: <span id="placed-decors-count">${status.decorations?.length || 0}</span>/10</small>
+          </h3>
+          <div class="items-grid" id="all-decors-list" style="margin-top:0.75rem;"></div>
+        </div>
+            </div>
     </aside>
 
     <!-- Center: Farm Visual Canvas -->
     <div class="canvas-column">
       <!-- Toast Notification (Top of canvas-column) -->
       <div class="toast" id="toast"></div>
-
-      <!-- Quick Action Buttons on TOP of Canvas -->
-      <div class="quick-actions-bar top-actions-bar">
-        <button class="btn-quick harvest-all" id="btn-harvest-all" onclick="harvestAllFromCanvas()" title="Colhe todos os canteiros prontos de uma só vez">
-          <span>🌾 Colher Tudo (<span id="ready-slots-count">0</span>)</span>
-        </button>
-        <a class="btn-quick view-public" id="btn-view-public" href="/farm?id=${status.uuid}&public=1" target="_blank" title="Ver como as outras pessoas vêem o seu jardim">
-          👁️ <span class="label-long">Ver Meu Jardim Público</span><span class="label-short">Ver Público</span>
-        </a>
-      </div>
 
       <div class="farm-canvas-wrapper" id="farm-canvas">
         <!-- SVG Forbidden Plantation Polygon Overlay -->
@@ -1761,39 +1840,17 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       </div>
     </div>
 
-    <!-- Right: Management Sidebar Tabs -->
-    <div class="sidebar-column">
-      <nav class="tab-nav">
-        <button class="tab-btn active" data-tab="tab-inventory">🎒 Inventário</button>
-        <button class="tab-btn" data-tab="tab-shop">🏪 Loja</button>
-        <button class="tab-btn" data-tab="tab-sell">🌾 Vender</button>
-        <button class="tab-btn" data-tab="tab-summary">📊 Resumo</button>
+    <!-- Right: Comércio (Loja / Vender) -->
+    <div class="commerce-column">
+      <h3 class="column-header">🛒 Comércio</h3>
+      <nav class="subtab-nav">
+        <button type="button" class="subtab-btn active" data-subtab="sub-shop">🏪 Loja</button>
+        <button type="button" class="subtab-btn" data-subtab="sub-sell">🌾 Vender</button>
       </nav>
+      <div class="subtab-pane active" id="sub-shop">
 
-      <!-- Tab 1: Inventário -->
-      <div class="tab-content active" id="tab-inventory">
-        <div>
-          <h3 class="section-title">
-            <span>🌱 Sementes Disponíveis</span>
-            <small style="font-size:0.75rem; color:#55f3a0;">Clique em Plantar para semear</small>
-          </h3>
-          <div class="items-grid" id="inventory-seeds-list" style="margin-top:0.75rem;"></div>
-        </div>
-
-        <div>
-          <h3 class="section-title">
-            <span>🏛️ Enfeites e Decorações</span>
-            <small style="font-size:0.75rem; color:#ffd978;">Terreno: <span id="placed-decors-count">${status.decorations?.length || 0}</span>/10</small>
-          </h3>
-          <div class="items-grid" id="all-decors-list" style="margin-top:0.75rem;"></div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Loja -->
-      <div class="tab-content" id="tab-shop">
         <h3 class="section-title">
           <span>🏪 Mercado do Covil</span>
-          <small style="font-size:0.75rem; color:#55f3a0;">Saldo: <span id="shop-coins-sub">${status.coins.toLocaleString('pt-BR')}</span> Ptl</small>
         </h3>
         <!-- Barra de Pesquisa Greedy (Item 3) -->
         <div class="shop-search-bar">
@@ -1803,23 +1860,29 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         <div class="cart-container" id="shop-cart-container" style="display:none;"></div>
         <!-- Grid de Itens da Loja -->
         <div class="items-grid" id="shop-items-list"></div>
-      </div>
+            </div>
+      <div class="subtab-pane" id="sub-sell">
 
-      <!-- Tab 3: Vender -->
-      <div class="tab-content" id="tab-sell">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h3 class="section-title" style="border:none; padding:0;">🌾 Colheitas Prontas para Venda</h3>
           <button class="btn-action sell-all" id="btn-sell-all" data-action-key="sell:all" style="flex:none; padding:0.45rem 1rem;">🌱 Vender Todas as Colheitas</button>
         </div>
         <div class="items-grid" id="sell-items-list" style="margin-top:0.75rem;"></div>
-      </div>
+            </div>
+    </div>
+  </main>
 
-      <!-- Tab 4: Resumo -->
-      <div class="tab-content" id="tab-summary">
-        <div class="summary-header">
-          <h3 class="section-title" style="border:none; padding:0;">📊 Resumo da Fazenda</h3>
+  <!-- Resumo (popup de página inteira, aberto pela barra superior) -->
+  <div class="summary-overlay" id="summary-modal" onclick="if (event.target === this) closeSummary()">
+    <div class="summary-popup" role="dialog" aria-modal="true" aria-label="Resumo da fazenda">
+      <div class="summary-header">
+        <h3 class="section-title" style="border:none; padding:0;">📊 Resumo da Fazenda</h3>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
           <button type="button" class="btn-summary-refresh" id="btn-refresh-summary">🔄 Atualizar</button>
+          <button type="button" class="btn-summary-close" onclick="closeSummary()" title="Fechar resumo" aria-label="Fechar resumo">✕</button>
         </div>
+      </div>
+      <div class="summary-popup-scroll">
         <div class="summary-periods" id="summary-periods-bar" role="tablist" aria-label="Período do resumo">
           <button type="button" class="summary-period-btn active" data-period="today">Hoje</button>
           <button type="button" class="summary-period-btn" data-period="d7">7 dias</button>
@@ -1832,7 +1895,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         </div>
       </div>
     </div>
-  </main>
+  </div>
 
   <!-- Session Expired Modal -->
   <div class="expired-overlay" id="expired-modal">
@@ -1938,7 +2001,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     function updateNotifButtonUI() {
       const btn = document.getElementById('btn-toggle-notifs');
       const icon = document.getElementById('notif-icon');
-      const label = document.getElementById('notif-label');
       if (!btn) return;
 
       if (!('Notification' in window)) {
@@ -1949,12 +2011,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       if (Notification.permission === 'granted' && isNotifsEnabled()) {
         btn.classList.add('active');
         if (icon) icon.innerText = '🔔';
-        if (label) label.innerText = 'Alertas On';
         btn.title = 'Notificações ativadas! Clique para desativar.';
       } else {
         btn.classList.remove('active');
         if (icon) icon.innerText = '🔕';
-        if (label) label.innerText = 'Alertas Off';
         btn.title = 'Clique para ativar notificações no navegador.';
       }
     }
@@ -2662,15 +2722,16 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
             <div class="item-card-header">
               <img class="item-thumb" src="/farm/sprites/plants/\${plantId}_ready.png" />
               <div class="item-info">
-                <div class="item-name">\${it.catalogIndex ? '[ID:' + it.catalogIndex + '] ' : ''}\${it.name}</div>
+                <div class="item-name">\${it.name}</div>
                 <div class="item-sub">Qtd na mochila: <strong>x\${it.quantity}</strong></div>
               </div>
+              <button type="button" class="fav-btn \${FAVORITE_IDS.has(plantId) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(plantId)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${plantId}', this)">★</button>
             </div>
             <div class="item-meta-pills" style="margin: 0.35rem 0 0.15rem;">
               \${growthStr ? '<span class="meta-pill" title="Tempo de cultivo até a colheita">⏱️ ' + growthStr + '</span>' : ''}
-              \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 Morte: ' + witherStr + '</span>' : ''}
+              \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 ' + witherStr + '</span>' : ''}
             </div>
-            <div class="action-multi-container \${canPlant ? '' : 'is-disabled'}" style="margin-top: 0.35rem;">
+            <div class="action-multi-container \${canPlant ? '' : 'is-disabled'}">
               <div class="action-mini-header \${canPlant ? '' : 'disabled'}">
                 \${canPlant ? '🌱 Plantar' : 'Sem Canteiro Livre'}
               </div>
@@ -2679,9 +2740,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
                 <button class="btn-subaction" \${canPlant ? 'data-action-key="plant:' + plantId + '"' : 'disabled'} onclick="runLocked(event, () => plantSeedFromInventory('\${plantId}', '\${it.name.replace(/'/g, \"\\\\'\")}', 3))">3x</button>
                 <button class="btn-subaction" \${canPlant ? 'data-action-key="plant:' + plantId + '"' : 'disabled'} onclick="runLocked(event, () => plantSeedFromInventory('\${plantId}', '\${it.name.replace(/'/g, \"\\\\'\")}', 9))">9x</button>
               </div>
-            </div>
-            <div style="display:flex; justify-content:flex-end; margin-top:-0.35rem;">
-              <button type="button" class="fav-btn \${FAVORITE_IDS.has(plantId) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(plantId)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${plantId}', this)">★</button>
             </div>
           </div>
         \`;
@@ -2832,16 +2890,13 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
             <div class="item-card-header">
               <img class="item-thumb" src="\${spriteSrc}" />
               <div class="item-info">
-                <div class="item-name">\${it.catalogIndex ? '[ID:' + it.catalogIndex + '] ' : ''}\${it.name}</div>
+                <div class="item-name">\${it.name}</div>
                 <div class="item-sub">Qtd na mochila: <strong>x\${it.quantity}</strong></div>
               </div>
               <button type="button" class="fav-btn \${FAVORITE_IDS.has(favKey) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(favKey)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${favKey}', this)">★</button>
             </div>
             \${it.description ? '<div class="item-desc">' + it.description + '</div>' : ''}
-            <div class="item-meta-pills">
-              <span class="meta-pill" style="border-color:\${it.color || '#9d5ec2'}; color:#e8d8be;">⚗️ \${it.color || 'Elixir'}</span>
-            </div>
-            <div class="item-card-actions" style="margin-top:0.4rem;">
+            <div class="item-card-actions">
               <button class="btn-action use-btn" onclick="useConsumableFromInventory('\${it.itemId}', '\${it.name}')">
                 ⚗️ Usar
               </button>
@@ -3378,7 +3433,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
           pillsHtml = \`
             <div class="item-meta-pills">
               <span class="meta-pill" title="Tempo de cultivo até a colheita">⏱️ \${it.growthMinutes}m</span>
-              \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 Morte: ' + witherStr + '</span>' : ''}
+              \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 ' + witherStr + '</span>' : ''}
               <span class="meta-pill">🌱 Venda: \${it.sellPrice} Ptl</span>
               <span class="meta-pill" style="color:\${it.remainingToday > 0 ? '#55f3a0' : '#ff6b6b'};">Hoje: \${it.dailyLimit - it.remainingToday}/\${it.dailyLimit}</span>
             </div>
@@ -3386,7 +3441,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         } else if (itemType === 'consumable') {
           pillsHtml = \`
             <div class="item-meta-pills">
-              <span class="meta-pill" style="border-color:\${it.color || '#9d5ec2'}; color:#e8d8be;">⚗️ \${it.color || 'Elixir'}</span>
               <span class="meta-pill" style="color:\${it.remainingToday > 0 ? '#55f3a0' : '#ff6b6b'};">Hoje: \${it.dailyLimit - it.remainingToday}/\${it.dailyLimit}</span>
             </div>
           \`;
@@ -3449,7 +3503,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
             <div class="item-card-header">
               <img class="item-thumb" src="\${thumbSrc}" />
               <div class="item-info">
-                <div class="item-name">[ID:\${it.index}] \${it.name}</div>
+                <div class="item-name">\${it.name}</div>
                 <div class="item-sub">🌱 <strong>\${it.price.toLocaleString('pt-BR')} Ptl</strong></div>
               </div>
             </div>
@@ -3659,8 +3713,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     function updateCoinsDisplay() {
       const formatted = currentCoins.toLocaleString('pt-BR');
       document.getElementById('val-coins').innerText = formatted;
-      const sub = document.getElementById('shop-coins-sub');
-      if (sub) sub.innerText = formatted;
     }
 
     function formatSessionTime(diffSeconds) {
@@ -3814,28 +3866,35 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       }, 1000);
     }
 
-    // 9. Tab Switching
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    // 9. Sub-abas (Inventário e Comércio)
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
+        const column = btn.closest('.inventory-column, .commerce-column');
+        if (!column) return;
+        column.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+        column.querySelectorAll('.subtab-pane').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
-        const targetId = btn.getAttribute('data-tab');
-        const targetContent = document.getElementById(targetId);
-        if (targetContent) targetContent.classList.add('active');
-
-        if (targetId === 'tab-summary') {
-          loadFarmSummary(false);
-        }
-
-        // Layouts de página única (mobile/tablet): se o jogador trocou de aba com a
-        // lista rolada, leva ao início do novo conteúdo em vez de deixá-lo no meio.
-        const sidebar = document.querySelector('.sidebar-column');
-        if (window.innerWidth <= 1100 && sidebar && sidebar.getBoundingClientRect().top < 0) {
-          sidebar.scrollIntoView({ block: 'start' });
+        const target = document.getElementById(btn.getAttribute('data-subtab'));
+        if (target) target.classList.add('active');
+        if (window.innerWidth <= 1100 && column.getBoundingClientRect().top < 0) {
+          column.scrollIntoView({ block: 'start' });
         }
       });
+    });
+
+    // 9.0. Resumo em popup (barra superior)
+    function openSummary() {
+      const modal = document.getElementById('summary-modal');
+      if (!modal) return;
+      modal.classList.add('open');
+      loadFarmSummary(false);
+    }
+    function closeSummary() {
+      const modal = document.getElementById('summary-modal');
+      if (modal) modal.classList.remove('open');
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeSummary();
     });
 
     // 9.1. Aba de Resumo
@@ -4062,11 +4121,12 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       const btn = document.getElementById('btn-daily-bag');
       if (!btn) return;
       btn.disabled = !available;
+      btn.style.display = available ? '' : 'none';
       btn.title = available
         ? 'Resgate a Sacola do Coveiro do Jardim Lutoso'
         : 'Sacola do Coveiro já resgatada hoje — volta às 03:00';
       const label = document.getElementById('daily-bag-label');
-      if (label) label.innerText = available ? 'Sacola do Coveiro' : 'Sacola resgatada';
+      if (label && available) label.innerText = 'Sacola do Coveiro';
     }
 
     async function claimDailyBag(btn) {
@@ -4110,9 +4170,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
 
     // 10. Sincronização Dinâmica da Altura da Sidebar com a Fazenda no Desktop
     function syncSidebarHeight() {
-      const sidebar = document.querySelector('.sidebar-column');
+      const sidebar = document.querySelector('.commerce-column');
       const canvasCol = document.querySelector('.canvas-column');
-      const consumables = document.querySelector('.consumables-column');
+      const inventory = document.querySelector('.inventory-column');
       if (!sidebar || !canvasCol) return;
 
       if (window.innerWidth > 1100) {
@@ -4120,17 +4180,17 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         if (h > 300) {
           sidebar.style.height = h + 'px';
           sidebar.style.maxHeight = h + 'px';
-          if (consumables) {
-            consumables.style.height = h + 'px';
-            consumables.style.maxHeight = h + 'px';
+          if (inventory) {
+            inventory.style.height = h + 'px';
+            inventory.style.maxHeight = h + 'px';
           }
         }
       } else {
         sidebar.style.height = '';
         sidebar.style.maxHeight = '';
-        if (consumables) {
-          consumables.style.height = '';
-          consumables.style.maxHeight = '';
+        if (inventory) {
+          inventory.style.height = '';
+          inventory.style.maxHeight = '';
         }
       }
     }

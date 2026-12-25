@@ -79,8 +79,10 @@ function browser() {
         html = value;
         if (!id || !(id in LISTS)) return;
         lists[id] = value.split(/<div class="item-card[ "]/).slice(1).flatMap((card, row) =>
-          [...card.matchAll(/<button((?:"[^"]*"|[^">])*)>([^<]*)<\/button>/g)].map(([, markup, text], column) =>
-            new Button(LISTS[id], text.trim(), markup, { left: 100 + column * 130, top: 200 + row * 150 })));
+          [...card.matchAll(/<button((?:"[^"]*"|[^">])*)>([^<]*)<\/button>/g)]
+            .filter(([, markup]) => !markup.includes('fav-btn'))
+            .map(([, markup, text], column) =>
+              new Button(LISTS[id], text.trim(), markup, { left: 100 + column * 130, top: 200 + row * 150 })));
         if (active !== body && !buttons().includes(active as Button)) active = body;
       },
       style: {},
