@@ -115,7 +115,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
      * alturas + paddings; é reduzido em telas baixas (ex.: HD 1280x720).
      */
     :root {
-      --chrome-h: 236px;
+      --chrome-h: 188px;
       /* Sem piso fixo alto: em janela menor que o fullscreen o dvh real é
          menor que a altura da tela e o piso de 460px estourava a dobra. A
          barra do hub (44px, quando ativa) entra via --hub-bar-h, definido
@@ -221,6 +221,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       border-color: #7a3a2d;
     }
     .stat-pill.notif-btn {
+      padding: 0.4rem 0.6rem;
       font-family: inherit;
       background: #100a1c;
       cursor: pointer;
@@ -273,7 +274,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       background: rgba(122, 31, 40, 0.85);
       color: #ffccd0;
       border: 1px solid #b52b38;
-      padding: 0.4rem 0.85rem;
+      padding: 0.4rem 0.6rem;
       border-radius: 20px;
       font-size: 0.82rem;
       font-weight: 700;
@@ -300,8 +301,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       justify-content: center;
       align-items: flex-start;
     }
-    /* Remove a dupla margem (inline margin + gap) acima do canvas */
-    .top-actions-bar { margin-bottom: 0; }
 
     /* Left: Interactive Canvas */
     .canvas-column {
@@ -591,6 +590,12 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     .consumables-column .items-grid {
       grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     }
+    .section-title.consumables-title {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 0.2rem;
+    }
     /* Canteiro pronto à beira da morte (<= 5 min para apodrecer): vermelho urgente */
     .farm-slot.urgent {
       filter: drop-shadow(0 0 14px rgba(255, 80, 80, 0.85));
@@ -603,7 +608,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
 
     /* Telas desktop baixas (HD 1280x720, notebooks): cabeçalho e botões mais compactos */
     @media (min-width: 1101px) and (max-height: 860px) {
-      :root { --chrome-h: 196px; }
+      :root { --chrome-h: 144px; }
       body { padding: 0.75rem 1rem; }
       .top-header { padding: 0.55rem 1.25rem; margin-bottom: 0.75rem; }
       .top-header .brand h1 { font-size: 1.25rem; }
@@ -1367,12 +1372,20 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       100% { opacity: 1; transform: scale(1.02); }
     }
 
-    /* Quick Action Buttons */
-    .quick-actions-bar {
+    /* Ações rápidas na barra superior (desktop e retrato) */
+    .header-actions {
       display: flex;
-      gap: 0.75rem;
-      width: 100%;
-      margin-top: 0.25rem;
+      gap: 0.5rem;
+      flex: 0 0 auto;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .header-actions .btn-quick {
+      flex: 0 0 auto;
+      padding: 0.4rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
     }
     .btn-quick {
       flex: 1;
@@ -1406,7 +1419,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       cursor: not-allowed;
       filter: grayscale(60%);
     }
-    .btn-quick .label-short { display: none; }
     .btn-quick.view-public {
       background: linear-gradient(135deg, #341c5c 0%, #522791 100%);
       color: #ffea99;
@@ -1504,7 +1516,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         padding: 0.3rem 0.65rem;
         font-size: 0.78rem;
       }
-      .quick-actions-bar {
+      .header-actions {
         gap: 0.5rem;
       }
       .btn-quick {
@@ -1562,11 +1574,11 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       :root {
         --landscape-actions-h: 34px;
         --landscape-banner-h: 28px;
-        --farm-size: min(calc(100dvh - 0.8rem - var(--landscape-actions-h) - var(--landscape-banner-h) - 0.8rem), 56vw);
+        --farm-size: min(calc(100dvh - 0.8rem - var(--landscape-banner-h) - 0.8rem), 56vw);
       }
       /* Sem bônus ativo o banner some e a fazenda ganha essa altura */
       :root:has(#farm-buff-banner[style*="none"]) {
-        --farm-size: min(calc(100dvh - 0.8rem - var(--landscape-actions-h) - 0.4rem), 56vw);
+        --farm-size: min(calc(100dvh - 0.8rem - 0.4rem), 56vw);
       }
       /* Grid na página: fazenda ocupa a coluna esquerda inteira (altura total)
          e o cabeçalho vai para o topo da coluna direita, acima da sidebar. */
@@ -1596,13 +1608,12 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         grid-row: 1;
         width: auto;
         max-width: none;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         padding: 0.3rem 0.6rem;
         margin-bottom: 0.4rem;
         gap: 0.5rem;
       }
-      .btn-quick .label-long { display: none; }
-      .btn-quick .label-short { display: inline; }
+      .header-actions { order: 3; width: 100%; }
       .top-header .brand { min-width: 0; gap: 0.35rem; }
       .top-header .brand h1 {
         font-size: 1rem;
@@ -1611,7 +1622,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         text-overflow: ellipsis;
         min-width: 0;
       }
-      .top-header .badge-admin, #notif-label { display: none; }
+      .top-header .badge-admin { display: none; }
       .header-stats { flex-wrap: nowrap; gap: 0.35rem; flex-shrink: 0; }
       .stat-pill, .btn-logout { padding: 0.25rem 0.55rem; font-size: 0.75rem; }
       .canvas-column {
@@ -1624,8 +1635,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         max-width: var(--farm-size);
         gap: 0.4rem;
       }
-      .quick-actions-bar { gap: 0.4rem; margin-top: 0; }
-      .btn-quick {
+      .header-actions .btn-quick {
         height: var(--landscape-actions-h);
         padding: 0 0.4rem;
         font-size: 0.7rem;
@@ -1697,6 +1707,14 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       <button class="btn-edit-farm-name" id="btn-edit-farm-name" onclick="openFarmNameModal()" title="Editar nome do jardim" aria-label="Editar nome do jardim" style="background:transparent; border:none; cursor:pointer; font-size:1.1rem; margin-left:6px;">✏️</button>
       <span class="badge-admin">Admin</span>
     </div>
+    <div class="header-actions">
+      <button class="btn-quick harvest-all" id="btn-harvest-all" onclick="harvestAllFromCanvas()" title="Colhe todos os canteiros prontos de uma só vez">
+        <span>🌾 Colher Tudo (<span id="ready-slots-count">0</span>)</span>
+      </button>
+      <a class="btn-quick view-public" id="btn-view-public" href="/farm?id=${status.uuid}&public=1" target="_blank" title="Ver como as outras pessoas vêem o seu jardim">
+        👁️ Compartilhar!
+      </a>
+    </div>
     <div class="header-stats">
       <div class="stat-pill" title="Petalitas">
         🌱 <span id="val-coins">${status.coins.toLocaleString('pt-BR')}</span> Ptl
@@ -1708,10 +1726,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         🎁 <span id="daily-bag-label">${status.dailyAvailable ? 'Sacola do Coveiro' : 'Sacola resgatada'}</span>
       </button>
       <button type="button" class="stat-pill notif-btn" id="btn-toggle-notifs" onclick="toggleNotifs()" title="Notificações do Jardim" aria-label="Ativar ou desativar alertas do jardim">
-        <span id="notif-icon">🔔</span> <span id="notif-label">Alertas</span>
+        <span id="notif-icon">🔔</span>
       </button>
-      <button type="button" class="btn-logout" id="btn-logout" onclick="logoutFarm()" title="Sair da sessão administrativa">
-        🚪 Sair
+      <button type="button" class="btn-logout" id="btn-logout" onclick="logoutFarm()" title="Sair da sessão administrativa" aria-label="Sair">
+        🚪
       </button>
     </div>
   </header>
@@ -1720,7 +1738,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
   <main class="dashboard">
     <!-- Left: Consumíveis & Elixires -->
     <aside class="consumables-column" id="consumables-column">
-      <h3 class="section-title">
+      <h3 class="section-title consumables-title">
         <span>⚗️ Consumíveis &amp; Elixires</span>
         <small style="font-size:0.75rem; color:#dfb2ff;">Use antes de plantar/colher</small>
       </h3>
@@ -1731,16 +1749,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     <div class="canvas-column">
       <!-- Toast Notification (Top of canvas-column) -->
       <div class="toast" id="toast"></div>
-
-      <!-- Quick Action Buttons on TOP of Canvas -->
-      <div class="quick-actions-bar top-actions-bar">
-        <button class="btn-quick harvest-all" id="btn-harvest-all" onclick="harvestAllFromCanvas()" title="Colhe todos os canteiros prontos de uma só vez">
-          <span>🌾 Colher Tudo (<span id="ready-slots-count">0</span>)</span>
-        </button>
-        <a class="btn-quick view-public" id="btn-view-public" href="/farm?id=${status.uuid}&public=1" target="_blank" title="Ver como as outras pessoas vêem o seu jardim">
-          👁️ <span class="label-long">Ver Meu Jardim Público</span><span class="label-short">Ver Público</span>
-        </a>
-      </div>
 
       <div class="farm-canvas-wrapper" id="farm-canvas">
         <!-- SVG Forbidden Plantation Polygon Overlay -->
@@ -1938,7 +1946,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     function updateNotifButtonUI() {
       const btn = document.getElementById('btn-toggle-notifs');
       const icon = document.getElementById('notif-icon');
-      const label = document.getElementById('notif-label');
       if (!btn) return;
 
       if (!('Notification' in window)) {
@@ -1949,12 +1956,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       if (Notification.permission === 'granted' && isNotifsEnabled()) {
         btn.classList.add('active');
         if (icon) icon.innerText = '🔔';
-        if (label) label.innerText = 'Alertas On';
         btn.title = 'Notificações ativadas! Clique para desativar.';
       } else {
         btn.classList.remove('active');
         if (icon) icon.innerText = '🔕';
-        if (label) label.innerText = 'Alertas Off';
         btn.title = 'Clique para ativar notificações no navegador.';
       }
     }

@@ -104,6 +104,36 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     expect(narrow).toContain('max-height: none !important;');
   });
 
+  it('coloca Colher Tudo e Compartilhar! na barra superior, não acima do canvas', () => {
+    const html = render();
+    const header = html.slice(html.indexOf('<header class="top-header">'), html.indexOf('</header>'));
+    expect(header).toContain('id="btn-harvest-all"');
+    expect(header).toContain('id="btn-view-public"');
+    expect(header).toContain('Compartilhar!');
+    expect(header).not.toContain('Ver Meu Jardim Público');
+    expect(header).not.toContain('label-long');
+    expect(html).not.toContain('quick-actions-bar');
+    expect(html).not.toContain('top-actions-bar');
+  });
+
+  it('título de consumíveis empilha título e subtítulo em linhas separadas', () => {
+    const html = render();
+    expect(html).toContain('<h3 class="section-title consumables-title">');
+    expect(html).toContain('.section-title.consumables-title');
+    expect(html).toContain('flex-direction: column;');
+  });
+
+  it('sino e sair são só ícone, sem texto', () => {
+    const html = render();
+    expect(html).not.toContain('id="notif-label"');
+    expect(html).not.toContain('Alertas On');
+    expect(html).not.toContain('Alertas Off');
+    const logout = html.slice(html.indexOf('id="btn-logout"'), html.indexOf('</button>', html.indexOf('id="btn-logout"')));
+    expect(logout).toContain('🚪');
+    expect(logout).not.toContain('Sair\n');
+    expect(logout).toContain('aria-label="Sair"');
+  });
+
   it('expõe o botão de favoritar (★) e a alternância via rotas de favoritos', () => {
     const html = render();
     expect(html).toContain('const FAVORITE_IDS = new Set(');
