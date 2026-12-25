@@ -883,9 +883,11 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       justify-content: space-between;
       align-items: center;
     }
+    /* Colunas laterais estreitas: 2 itens por linha em ambas as abas
+       (Inventário e Comércio), desktop e mobile. */
     .items-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.85rem;
     }
     .item-card {
@@ -988,9 +990,8 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       font-size: 0.85rem;
       font-weight: bold;
       color: #e8d8be;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      line-height: 1.25;
     }
     .item-sub {
       font-size: 0.75rem;
@@ -1001,6 +1002,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       display: flex;
       gap: 0.5rem;
       margin-top: auto;
+    }
+    .item-card-actions.sell-actions {
+      flex-direction: column;
     }
     .btn-action {
       background: #542b82;
@@ -1113,25 +1117,35 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       cursor: not-allowed;
     }
 
-    /* Botão de favorito (★) nos cards de sementes e consumíveis */
-    .fav-btn {
+    /* Favorito (★) dentro da foto, canto inferior direito: tocar na foto
+       alterna o favorito. Sem borda redonda; favoritada, a foto fica dourada. */
+    .thumb-wrap {
+      position: relative;
       flex: none;
-      width: 32px;
-      height: 32px;
-      background: transparent;
-      border: 1px solid #4a2d6e;
-      border-radius: 50%;
-      color: #9f8fb3;
-      font-size: 16px;
-      line-height: 1;
+      line-height: 0;
       cursor: pointer;
     }
-    .fav-btn:hover { border-color: #ffd978; color: #ffd978; }
-    .fav-btn.active {
-      color: #ffd978;
+    .thumb-wrap .item-thumb {
+      display: block;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .thumb-wrap.is-fav .item-thumb {
       border-color: #ffd978;
-      background: rgba(255, 217, 120, 0.15);
-      box-shadow: 0 0 8px rgba(255, 217, 120, 0.4);
+      box-shadow: 0 0 8px rgba(255, 217, 120, 0.45);
+    }
+    .fav-star {
+      position: absolute;
+      right: -5px;
+      bottom: -5px;
+      font-size: 18px;
+      line-height: 1;
+      color: #9f8fb3;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+    .fav-star.active {
+      color: #ffd978;
+      text-shadow: 0 0 8px rgba(255, 217, 120, 0.7);
     }
 
     /* Botao Adicionar ao Carrinho (Item 7) */
@@ -1531,7 +1545,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     }
 
     @media (max-width: 1100px) and (orientation: portrait) {
-      .inventory-column .items-grid {
+      .inventory-column .items-grid, .commerce-column .items-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
     }
@@ -1570,10 +1584,10 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         font-size: 0.8rem;
       }
       .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 0.5rem !important;
       }
-      .inventory-column .items-grid {
+      .inventory-column .items-grid, .commerce-column .items-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
       .top-header .brand h1 {
@@ -1649,8 +1663,8 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         position: static;
         overflow: visible;
       }
-      .inventory-column .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+      .inventory-column .items-grid, .commerce-column .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
       .top-header {
         grid-column: 2;
@@ -1709,7 +1723,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       .tab-btn, .subtab-btn { padding: 0.5rem 0.25rem !important; font-size: 0.78rem !important; }
       .subtab-pane { padding: 0.75rem; }
       .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 0.5rem !important;
       }
       .item-name {
@@ -1801,7 +1815,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         <div>
           <h3 class="section-title">
             <span>🌱 Sementes Disponíveis</span>
-            <small style="font-size:0.75rem; color:#55f3a0;">Clique em Plantar para semear</small>
           </h3>
           <div class="items-grid" id="inventory-seeds-list" style="margin-top:0.75rem;"></div>
         </div>
@@ -1844,7 +1857,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     <div class="commerce-column">
       <h3 class="column-header">🛒 Comércio</h3>
       <nav class="subtab-nav">
-        <button type="button" class="subtab-btn active" data-subtab="sub-shop">🏪 Loja</button>
+        <button type="button" class="subtab-btn active" data-subtab="sub-shop">🛒 Comprar</button>
         <button type="button" class="subtab-btn" data-subtab="sub-sell">🌾 Vender</button>
       </nav>
       <div class="subtab-pane active" id="sub-shop">
@@ -2720,12 +2733,14 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         return \`
           <div class="item-card type-seed">
             <div class="item-card-header">
-              <img class="item-thumb" src="/farm/sprites/plants/\${plantId}_ready.png" />
+              <div class="thumb-wrap \${FAVORITE_IDS.has(plantId) ? 'is-fav' : ''}" role="button" tabindex="0" title="Favoritar \${it.name}" aria-label="Favoritar \${it.name}" onclick="toggleFavorite('\${plantId}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleFavorite('\${plantId}'); }">
+                <img class="item-thumb" src="/farm/sprites/plants/\${plantId}_ready.png" />
+                <span class="fav-star \${FAVORITE_IDS.has(plantId) ? 'active' : ''}" aria-hidden="true">★</span>
+              </div>
               <div class="item-info">
                 <div class="item-name">\${it.name}</div>
-                <div class="item-sub">Qtd na mochila: <strong>x\${it.quantity}</strong></div>
+                <div class="item-sub"><strong>x\${it.quantity}</strong></div>
               </div>
-              <button type="button" class="fav-btn \${FAVORITE_IDS.has(plantId) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(plantId)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${plantId}', this)">★</button>
             </div>
             <div class="item-meta-pills" style="margin: 0.35rem 0 0.15rem;">
               \${growthStr ? '<span class="meta-pill" title="Tempo de cultivo até a colheita">⏱️ ' + growthStr + '</span>' : ''}
@@ -2888,12 +2903,14 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         return \`
           <div class="item-card type-consumable">
             <div class="item-card-header">
-              <img class="item-thumb" src="\${spriteSrc}" />
+              <div class="thumb-wrap \${FAVORITE_IDS.has(favKey) ? 'is-fav' : ''}" role="button" tabindex="0" title="Favoritar \${it.name}" aria-label="Favoritar \${it.name}" onclick="toggleFavorite('\${favKey}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleFavorite('\${favKey}'); }">
+                <img class="item-thumb" src="\${spriteSrc}" />
+                <span class="fav-star \${FAVORITE_IDS.has(favKey) ? 'active' : ''}" aria-hidden="true">★</span>
+              </div>
               <div class="item-info">
                 <div class="item-name">\${it.name}</div>
-                <div class="item-sub">Qtd na mochila: <strong>x\${it.quantity}</strong></div>
+                <div class="item-sub"><strong>x\${it.quantity}</strong></div>
               </div>
-              <button type="button" class="fav-btn \${FAVORITE_IDS.has(favKey) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(favKey)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${favKey}', this)">★</button>
             </div>
             \${it.description ? '<div class="item-desc">' + it.description + '</div>' : ''}
             <div class="item-card-actions">
@@ -2980,20 +2997,16 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
 
     // Favorita/desfavorita semente ou consumível (rotas do #44), com
     // atualização otimista e reversão em caso de erro.
-    async function toggleFavorite(itemId, btn) {
+    async function toggleFavorite(itemId) {
       const fav = !FAVORITE_IDS.has(itemId);
       if (fav) FAVORITE_IDS.add(itemId); else FAVORITE_IDS.delete(itemId);
-      if (btn) {
-        btn.classList.toggle('active', fav);
-        btn.setAttribute('aria-pressed', String(fav));
-      }
+      renderInventoryTab();
       try {
         const res = await fetch('/inventory/' + USER_ID + '/favorites/' + encodeURIComponent(itemId), {
           method: fav ? 'POST' : 'DELETE',
           headers: { 'Authorization': 'Bearer ' + ADMIN_TOKEN },
         });
         if (!res.ok) throw new Error('Falha ao ' + (fav ? 'favoritar' : 'desfavoritar') + ' o item.');
-        renderInventoryTab();
       } catch (err) {
         if (fav) FAVORITE_IDS.delete(itemId); else FAVORITE_IDS.add(itemId);
         renderInventoryTab();
@@ -3434,7 +3447,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
             <div class="item-meta-pills">
               <span class="meta-pill" title="Tempo de cultivo até a colheita">⏱️ \${it.growthMinutes}m</span>
               \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 ' + witherStr + '</span>' : ''}
-              <span class="meta-pill">🌱 Venda: \${it.sellPrice} Ptl</span>
+              <span class="meta-pill">🌱 \${it.sellPrice} Ptl</span>
               <span class="meta-pill" style="color:\${it.remainingToday > 0 ? '#55f3a0' : '#ff6b6b'};">Hoje: \${it.dailyLimit - it.remainingToday}/\${it.dailyLimit}</span>
             </div>
           \`;
@@ -3646,7 +3659,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
               <div class="item-sub">Qtd: <strong>x\${c.quantity}</strong> | \${c.sellPrice} Ptl/un</div>
             </div>
           </div>
-          <div class="item-card-actions">
+          <div class="item-card-actions sell-actions">
             <button class="btn-action" data-action-key="sell:\${c.itemId}" onclick="runLocked(event, () => sellItem('\${c.itemId}', 1, \${c.sellPrice}, '\${c.name}'))">Vender 1</button>
             <button class="btn-action secondary" data-action-key="sell:\${c.itemId}" onclick="runLocked(event, () => sellItem('\${c.itemId}', \${c.quantity}, \${c.sellPrice * c.quantity}, '\${c.name}'))">Vender Tudo (x\${c.quantity})</button>
           </div>

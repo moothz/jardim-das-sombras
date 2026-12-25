@@ -434,6 +434,9 @@ export const farmRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get<{ Querystring: { id?: string; token?: string; auth?: string; public?: string; view?: string } }>(
     '/farm',
     async (req, reply) => {
+      // HTML/CSS/JS inline: sem isto o navegador usa cache heurístico e só
+      // mostra a versão nova após Ctrl+F5. no-cache força revalidação a cada carga.
+      reply.header('Cache-Control', 'no-cache, must-revalidate');
       reply.header(
         'Content-Security-Policy',
         "default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src * data: blob:; base-uri 'self'; object-src 'none'; form-action 'self';"
@@ -657,6 +660,7 @@ export const farmRoutes: FastifyPluginAsync = async (fastify) => {
 
   // GET /calibrate — Ferramenta web interativa para afinação visual das coordenadas dos 9 slots
   fastify.get('/calibrate', async (req, reply) => {
+    reply.header('Cache-Control', 'no-cache, must-revalidate');
     reply.header(
       'Content-Security-Policy',
       "default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src * data: blob:; base-uri 'self'; object-src 'none'; form-action 'self';"

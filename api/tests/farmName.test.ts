@@ -231,6 +231,11 @@ describe.skipIf(!DB_URL)('PATCH /farm/:user_id/name e CSP (Postgres)', () => {
     expect(res.body).not.toContain('<svg onload');
   });
 
+  it.each([`/farm?id=${UUID}`, '/farm', '/calibrate'])('Cache-Control de %s é no-cache (HTML inline)', async (url) => {
+    const res = await app.inject({ method: 'GET', url });
+    expect(res.headers['cache-control']).toContain('no-cache');
+  });
+
   it.each([`/farm?id=${UUID}`, '/farm', '/calibrate', '/super-admin', '/health'])('CSP de %s traz base-uri, object-src e form-action', async (url) => {
     const res = await app.inject({ method: 'GET', url });
     const csp = String(res.headers['content-security-policy']);
