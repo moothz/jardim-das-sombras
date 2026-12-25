@@ -1,10 +1,67 @@
 import { FastifyPluginAsync } from 'fastify';
+import { PLANTS, DECORATIONS, CONSUMABLES } from '../utils/catalog.js';
+
+/**
+ * Valor de referência (catálogo) de uma unidade de item de inventário.
+ * Sementes valem o `seedPrice`, colheitas (`crop_*`) e decorações o
+ * `sellPrice` e consumíveis o `price`. Itens fora do catálogo valem 0.
+ */
+export function itemReferenceValue(itemId: string): number {
+  if (!itemId) return 0;
+  const isCrop = itemId.startsWith('crop_');
+  const baseId = isCrop ? itemId.slice('crop_'.length) : itemId;
+  const plant = PLANTS[baseId];
+  if (plant) return isCrop ? plant.sellPrice : plant.seedPrice;
+  const decor = DECORATIONS[baseId];
+  if (decor) return decor.sellPrice;
+  const consumable = CONSUMABLES[baseId];
+  if (consumable) return consumable.price;
+  return 0;
+}
+
+/**
+ * Valor de referência de um cultivo plantado: custo da semente, ou
+ * `sellPrice` quando já está pronto para colher.
+ */
+export function slotReferenceValue(slot: { plantId: string | null; stage: string }): number {
+  if (!slot.plantId || slot.stage === 'empty' || slot.stage === 'withered') return 0;
+  const plant = PLANTS[slot.plantId];
+  if (!plant) return 0;
+  return slot.stage === 'ready' ? plant.sellPrice : plant.seedPrice;
+}
+
+export interface WealthPlayerInput {
+  id: string;
+  coins: number;
+  totalHarvested: number;
+  inventory: Array<{ itemId: string; quantity: number }>;
+  slots: Array<{ plantId: string | null; stage: string }>;
+}
+
+export function computePlayerNetWorth(player: WealthPlayerInput): {
+  coins: number;
+  inventoryValue: number;
+  plantedValue: number;
+  netWorth: number;
+} {
+  const inventoryValue = player.inventory.reduce(
+    (sum, inv) => sum + itemReferenceValue(inv.itemId) * Math.max(0, inv.quantity),
+    0,
+  );
+  const plantedValue = player.slots.reduce((sum, slot) => sum + slotReferenceValue(slot), 0);
+  return {
+    coins: player.coins,
+    inventoryValue,
+    plantedValue,
+    netWorth: player.coins + inventoryValue + plantedValue,
+  };
+}
 
 export const rankingsRoutes: FastifyPluginAsync = async (fastify) => {
-  // GET /rankings/wealth
+  // GET /rankings/wealth — patrimônio líquido (caixa + inventário + plantios)
   fastify.get<{ Querystring: { limit?: number } }>('/rankings/wealth', async (req, reply) => {
     const limit = Math.min(50, Number(req.query.limit) || 10);
-    const topPlayers = await fastify.prisma.player.findMany({
+    const players = await fastify.prisma.player.findMany({
       where: {
         NOT: [
           { id: { startsWith: 'test', mode: 'insensitive' } },
@@ -13,22 +70,30 @@ export const rankingsRoutes: FastifyPluginAsync = async (fastify) => {
           { id: { contains: 'sim', mode: 'insensitive' } },
         ],
       },
-      orderBy: { coins: 'desc' },
-      take: limit,
       select: {
         id: true,
         coins: true,
         totalHarvested: true,
+        inventory: { select: { itemId: true, quantity: true } },
+        slots: { select: { plantId: true, stage: true } },
       },
     });
 
+    const ranked = players
+      .map((p) => ({ player: p, ...computePlayerNetWorth(p) }))
+      .sort(
+        (a, b) =>
+          b.netWorth - a.netWorth || b.coins - a.coins || a.player.id.localeCompare(b.player.id),
+      )
+      .slice(0, limit);
+
     return reply.send({
       type: 'wealth',
-      ranking: topPlayers.map((p, idx) => ({
+      ranking: ranked.map(({ player, ...wealth }, idx) => ({
         rank: idx + 1,
-        userId: p.id,
-        coins: p.coins,
-        totalHarvested: p.totalHarvested,
+        userId: player.id,
+        totalHarvested: player.totalHarvested,
+        ...wealth,
       })),
     });
   });
