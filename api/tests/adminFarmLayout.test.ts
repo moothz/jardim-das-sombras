@@ -50,13 +50,17 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     expect(inventory).toContain('id="all-decors-list"');
   });
 
-  it('expõe as abas de visualização Jardim/Consumíveis/Painel', () => {
+  it('não usa abas de visualização: fluxo único de rolagem no mobile', () => {
     const html = render();
-    expect(html).toContain('class="view-nav"');
-    expect(html).toContain('data-view="canvas"');
-    expect(html).toContain('data-view="consumables"');
-    expect(html).toContain('data-view="sidebar"');
-    expect(html).toContain('function setView(');
+    expect(html).not.toContain('class="view-nav"');
+    expect(html).not.toContain('function setView(');
+    expect(html).not.toContain('body[data-view=');
+    // Ordem no <=1100: jardim -> consumíveis -> painel.
+    const narrowStart = html.indexOf('@media (max-width: 1100px) {');
+    const narrow = html.slice(narrowStart, html.indexOf('@media (max-width: 600px)', narrowStart));
+    expect(narrow).toContain('.canvas-column { order: 1; }');
+    expect(narrow).toContain('.consumables-column { order: 2; }');
+    expect(narrow).toContain('.sidebar-column { order: 3; }');
   });
 
   it('sincroniza a altura da coluna de consumíveis com a do canvas', () => {
@@ -73,9 +77,9 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     expect(html).toContain("classList.toggle('urgent'");
   });
 
-  it('volta para a aba do jardim após plantar em telas estreitas', () => {
+  it('não troca de visão ao plantar no mobile (fica no fluxo de rolagem)', () => {
     const html = render();
-    expect(html).toContain("if (window.innerWidth <= 1100) setView('canvas');");
+    expect(html).not.toContain("setView('canvas')");
   });
 
   it('escala o farm-size para baixo sem piso de 460px e desconta a barra do hub', () => {
@@ -84,13 +88,11 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     expect(html).not.toContain('clamp(460px');
   });
 
-  it('revoga o gating de body[data-view] no landscape (sidebar/consumíveis visíveis)', () => {
+  it('landscape mantém fazenda à esquerda e painel + consumíveis à direita', () => {
     const html = render();
     const landscape = html.slice(html.indexOf('@media (max-width: 1100px) and (orientation: landscape)'));
-    expect(landscape).toContain('body[data-view="canvas"] .sidebar-column');
-    expect(landscape).toContain('body[data-view="sidebar"] .consumables-column');
     expect(landscape).toContain('grid-row: 3');
-    // O landscape não pode mais esconder a coluna de consumíveis.
+    expect(landscape).toContain('grid-column: 2');
     expect(landscape).not.toContain('.consumables-column { display: none; }');
   });
 
