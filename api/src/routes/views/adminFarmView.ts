@@ -1490,6 +1490,12 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       }
     }
 
+    @media (max-width: 1100px) and (orientation: portrait) {
+      .consumables-column .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+
     @media (max-width: 600px) {
       body {
         padding: 0.5rem;
@@ -1526,6 +1532,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       .items-grid {
         grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)) !important;
         gap: 0.5rem !important;
+      }
+      .consumables-column .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
       .top-header .brand h1 {
         line-height: 1.2;
@@ -1722,9 +1731,9 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       <div class="stat-pill save-status" id="val-save-status" style="display:none;" title="Status de salvamento">
         ● Salvo
       </div>
-      <button type="button" class="stat-pill daily-btn" id="btn-daily-bag" onclick="claimDailyBag(this)" title="${status.dailyAvailable ? 'Resgate a Sacola do Coveiro do Jardim Lutoso' : 'Sacola do Coveiro já resgatada hoje — volta às 03:00'}" ${status.dailyAvailable ? '' : 'disabled'}>
-        🎁 <span id="daily-bag-label">${status.dailyAvailable ? 'Sacola do Coveiro' : 'Sacola resgatada'}</span>
-      </button>
+      ${status.dailyAvailable ? `<button type="button" class="stat-pill daily-btn" id="btn-daily-bag" onclick="claimDailyBag(this)" title="Resgate a Sacola do Coveiro do Jardim Lutoso">
+        🎁 <span id="daily-bag-label">Sacola do Coveiro</span>
+      </button>` : ''}
       <button type="button" class="stat-pill notif-btn" id="btn-toggle-notifs" onclick="toggleNotifs()" title="Notificações do Jardim" aria-label="Ativar ou desativar alertas do jardim">
         <span id="notif-icon">🔔</span>
       </button>
@@ -1801,7 +1810,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       <div class="tab-content" id="tab-shop">
         <h3 class="section-title">
           <span>🏪 Mercado do Covil</span>
-          <small style="font-size:0.75rem; color:#55f3a0;">Saldo: <span id="shop-coins-sub">${status.coins.toLocaleString('pt-BR')}</span> Ptl</small>
         </h3>
         <!-- Barra de Pesquisa Greedy (Item 3) -->
         <div class="shop-search-bar">
@@ -2667,15 +2675,16 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
             <div class="item-card-header">
               <img class="item-thumb" src="/farm/sprites/plants/\${plantId}_ready.png" />
               <div class="item-info">
-                <div class="item-name">\${it.catalogIndex ? '[ID:' + it.catalogIndex + '] ' : ''}\${it.name}</div>
+                <div class="item-name">\${it.name}</div>
                 <div class="item-sub">Qtd na mochila: <strong>x\${it.quantity}</strong></div>
               </div>
+              <button type="button" class="fav-btn \${FAVORITE_IDS.has(plantId) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(plantId)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${plantId}', this)">★</button>
             </div>
             <div class="item-meta-pills" style="margin: 0.35rem 0 0.15rem;">
               \${growthStr ? '<span class="meta-pill" title="Tempo de cultivo até a colheita">⏱️ ' + growthStr + '</span>' : ''}
-              \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 Morte: ' + witherStr + '</span>' : ''}
+              \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 ' + witherStr + '</span>' : ''}
             </div>
-            <div class="action-multi-container \${canPlant ? '' : 'is-disabled'}" style="margin-top: 0.35rem;">
+            <div class="action-multi-container \${canPlant ? '' : 'is-disabled'}>
               <div class="action-mini-header \${canPlant ? '' : 'disabled'}">
                 \${canPlant ? '🌱 Plantar' : 'Sem Canteiro Livre'}
               </div>
@@ -2684,9 +2693,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
                 <button class="btn-subaction" \${canPlant ? 'data-action-key="plant:' + plantId + '"' : 'disabled'} onclick="runLocked(event, () => plantSeedFromInventory('\${plantId}', '\${it.name.replace(/'/g, \"\\\\'\")}', 3))">3x</button>
                 <button class="btn-subaction" \${canPlant ? 'data-action-key="plant:' + plantId + '"' : 'disabled'} onclick="runLocked(event, () => plantSeedFromInventory('\${plantId}', '\${it.name.replace(/'/g, \"\\\\'\")}', 9))">9x</button>
               </div>
-            </div>
-            <div style="display:flex; justify-content:flex-end; margin-top:-0.35rem;">
-              <button type="button" class="fav-btn \${FAVORITE_IDS.has(plantId) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(plantId)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${plantId}', this)">★</button>
             </div>
           </div>
         \`;
@@ -2837,16 +2843,13 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
             <div class="item-card-header">
               <img class="item-thumb" src="\${spriteSrc}" />
               <div class="item-info">
-                <div class="item-name">\${it.catalogIndex ? '[ID:' + it.catalogIndex + '] ' : ''}\${it.name}</div>
+                <div class="item-name">\${it.name}</div>
                 <div class="item-sub">Qtd na mochila: <strong>x\${it.quantity}</strong></div>
               </div>
               <button type="button" class="fav-btn \${FAVORITE_IDS.has(favKey) ? 'active' : ''}" aria-pressed="\${FAVORITE_IDS.has(favKey)}" title="Favoritar \${it.name}" onclick="toggleFavorite('\${favKey}', this)">★</button>
             </div>
             \${it.description ? '<div class="item-desc">' + it.description + '</div>' : ''}
-            <div class="item-meta-pills">
-              <span class="meta-pill" style="border-color:\${it.color || '#9d5ec2'}; color:#e8d8be;">⚗️ \${it.color || 'Elixir'}</span>
-            </div>
-            <div class="item-card-actions" style="margin-top:0.4rem;">
+            <div class="item-card-actions">
               <button class="btn-action use-btn" onclick="useConsumableFromInventory('\${it.itemId}', '\${it.name}')">
                 ⚗️ Usar
               </button>
@@ -3383,7 +3386,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
           pillsHtml = \`
             <div class="item-meta-pills">
               <span class="meta-pill" title="Tempo de cultivo até a colheita">⏱️ \${it.growthMinutes}m</span>
-              \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 Morte: ' + witherStr + '</span>' : ''}
+              \${witherStr ? '<span class="meta-pill" style="color:#ff8585;" title="Tempo que a planta sobrevive pronta antes de morrer/apodrecer">💀 ' + witherStr + '</span>' : ''}
               <span class="meta-pill">🌱 Venda: \${it.sellPrice} Ptl</span>
               <span class="meta-pill" style="color:\${it.remainingToday > 0 ? '#55f3a0' : '#ff6b6b'};">Hoje: \${it.dailyLimit - it.remainingToday}/\${it.dailyLimit}</span>
             </div>
@@ -3391,7 +3394,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
         } else if (itemType === 'consumable') {
           pillsHtml = \`
             <div class="item-meta-pills">
-              <span class="meta-pill" style="border-color:\${it.color || '#9d5ec2'}; color:#e8d8be;">⚗️ \${it.color || 'Elixir'}</span>
               <span class="meta-pill" style="color:\${it.remainingToday > 0 ? '#55f3a0' : '#ff6b6b'};">Hoje: \${it.dailyLimit - it.remainingToday}/\${it.dailyLimit}</span>
             </div>
           \`;
@@ -3454,7 +3456,7 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
             <div class="item-card-header">
               <img class="item-thumb" src="\${thumbSrc}" />
               <div class="item-info">
-                <div class="item-name">[ID:\${it.index}] \${it.name}</div>
+                <div class="item-name">\${it.name}</div>
                 <div class="item-sub">🌱 <strong>\${it.price.toLocaleString('pt-BR')} Ptl</strong></div>
               </div>
             </div>
@@ -3664,8 +3666,6 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
     function updateCoinsDisplay() {
       const formatted = currentCoins.toLocaleString('pt-BR');
       document.getElementById('val-coins').innerText = formatted;
-      const sub = document.getElementById('shop-coins-sub');
-      if (sub) sub.innerText = formatted;
     }
 
     function formatSessionTime(diffSeconds) {
@@ -4067,11 +4067,12 @@ export function renderAdminFarmHtml(params: AdminViewParams): string {
       const btn = document.getElementById('btn-daily-bag');
       if (!btn) return;
       btn.disabled = !available;
+      btn.style.display = available ? '' : 'none';
       btn.title = available
         ? 'Resgate a Sacola do Coveiro do Jardim Lutoso'
         : 'Sacola do Coveiro já resgatada hoje — volta às 03:00';
       const label = document.getElementById('daily-bag-label');
-      if (label) label.innerText = available ? 'Sacola do Coveiro' : 'Sacola resgatada';
+      if (label && available) label.innerText = 'Sacola do Coveiro';
     }
 
     async function claimDailyBag(btn) {

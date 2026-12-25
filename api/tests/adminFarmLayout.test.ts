@@ -143,3 +143,71 @@ describe('Farm Admin: layout em três colunas com abas', () => {
     expect(html).toContain('.fav-btn.active');
   });
 });
+
+describe('Farm Admin: ajustes visuais (sacola, cards, retrato)', () => {
+  function renderWith(dailyAvailable: boolean) {
+    return renderAdminFarmHtml({
+      status: {
+        playerId: PLAYER,
+        uuid: UUID,
+        farmName: null,
+        playerName: null,
+        coins: 1000,
+        dailyAvailable,
+        stats: { totalHarvested: 3 },
+        slots: Array.from({ length: 9 }, (_, i) => ({ slotIndex: i + 1, plantId: null, stage: 'empty' })),
+        decorations: [],
+        inventory: [],
+      },
+      token: 'token-ficticio',
+      expiresAt: Math.floor(Date.now() / 1000) + 3600,
+      publicUrl: 'http://localhost:3040',
+      timeCycle: 'day',
+      shopCatalog: { seeds: [], consumables: [], decorations: [] },
+      slotCoordinates: {},
+    });
+  }
+
+  it('oculta o botão da sacola quando já resgatada e mostra quando disponível', () => {
+    expect(renderWith(false)).not.toContain('id="btn-daily-bag"');
+    expect(renderWith(false)).not.toContain('Sacola resgatada');
+    expect(renderWith(true)).toContain('id="btn-daily-bag"');
+    expect(renderWith(true)).toContain('btn.style.display = available');
+  });
+
+  it('não duplica o saldo na aba Loja (já está no topo)', () => {
+    const html = renderWith(true);
+    expect(html).not.toContain('shop-coins-sub');
+    expect(html).not.toContain('Saldo:');
+  });
+
+  it('não mostra [ID:n] no nome nem "Morte:" nos pills', () => {
+    const html = renderWith(true);
+    expect(html).not.toContain('[ID:');
+    expect(html).not.toContain('💀 Morte:');
+    expect(html).toContain("💀 ' + witherStr");
+  });
+
+  it('não mostra o badge de cor sem sentido dos consumíveis', () => {
+    const html = renderWith(true);
+    expect(html).not.toContain("it.color || 'Elixir'");
+  });
+
+  it('consumíveis em retrato: 2 por linha (portrait <=1100 e <=600)', () => {
+    const html = renderWith(true);
+    const portrait = html.slice(html.indexOf('@media (max-width: 1100px) and (orientation: portrait)'));
+    expect(portrait).toContain('.consumables-column .items-grid');
+    expect(portrait).toContain('grid-template-columns: repeat(2, minmax(0, 1fr)) !important;');
+  });
+
+  it('estrela de favorito das sementes fica no header, não no rodapé', () => {
+    const html = renderWith(true);
+    const fn = html.slice(html.indexOf('function renderInventorySeeds'), html.indexOf('async function plantSeedFromInventory'));
+    expect(fn.indexOf('class="fav-btn')).toBeGreaterThan(-1);
+    expect(fn.indexOf('class="fav-btn')).toBeLessThan(fn.indexOf('action-multi-container'));
+    expect(fn).not.toContain('justify-content:flex-end');
+    // Sem inline margin-top vencendo o margin-top:auto (bottom) de Usar/Plantar
+    expect(html).not.toContain('style="margin-top:0.4rem;"');
+    expect(html).not.toContain('style="margin-top: 0.35rem;"');
+  });
+});
